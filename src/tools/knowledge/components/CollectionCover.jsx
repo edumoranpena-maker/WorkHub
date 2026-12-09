@@ -48,15 +48,20 @@ export default function CollectionCover({ collection, width = "100%", style, sho
         boxShadow: "0 1px 2px rgba(0,0,0,.14), 0 10px 20px -8px rgba(40,30,15,.4)",
         ...style,
       }}>
-      <svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true"
-        style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
-        <Pattern kind={cover.pattern} color={p.accent} />
-      </svg>
+      {cover.image ? (
+        // Uploaded cover: already cropped to the book's 5:7 (see coverImage.js)
+        <img src={cover.image} alt="" draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+      ) : (
+        <svg viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true"
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
+          <Pattern kind={cover.pattern} color={p.accent} />
+        </svg>
+      )}
       {/* spine */}
       <div aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: "6%", background: "linear-gradient(90deg, rgba(0,0,0,.28), rgba(0,0,0,0))" }} />
       <div aria-hidden="true" style={{ position: "absolute", left: "7%", top: 0, bottom: 0, width: 1, background: "rgba(255,255,255,.18)" }} />
-      {showText && (
-        <div style={{ position: "absolute", inset: 0, padding: "11% 10% 10% 14%", display: "flex", flexDirection: "column", justifyContent: "space-between", color: p.ink }}>
+      {showText && cover.image && !cover.showTitle ? null : showText && (
+        <div style={{ position: "absolute", inset: 0, background: cover.image ? "linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 35%, rgba(0,0,0,.65) 100%)" : undefined, padding: "11% 10% 10% 14%", display: "flex", flexDirection: "column", justifyContent: "space-between", color: cover.image ? "#fff" : p.ink }}>
           <span style={{ fontFamily: sans, fontSize: "5cqw", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", opacity: 0.85 }}>
             {collection?.category}
           </span>

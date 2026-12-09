@@ -25,17 +25,22 @@ export default function ActionMenu({ actions = [], label = "Más acciones", size
   const items = actions.filter(a => typeof a.onSelect === "function");
   const close = useCallback(() => setPos(null), []);
 
-  const toggle = (e) => {
-    e.stopPropagation();
-    if (pos) { close(); return; }
+  const place = useCallback(() => {
     const r = btnRef.current?.getBoundingClientRect();
-    if (!r) return;
+    if (!r) return null;
     const est = items.length * 42 + 12;
     let left = align === "right" ? r.right - MENU_W : r.left;
     left = Math.max(8, Math.min(left, window.innerWidth - MENU_W - 8));
     let top = r.bottom + 6;
     if (top + est > window.innerHeight - 8) top = Math.max(8, r.top - est - 6);
-    setPos({ top, left });
+    return { top, left, offscreen: r.bottom < 0 || r.top > window.innerHeight };
+  }, [items.length, align]);
+
+  const toggle = (e) => {
+    e.stopPropagation();
+    if (pos) { close(); return; }
+    const p = place();
+    if (p) setPos({ top: p.top, left: p.left });
   };
 
   useEffect(() => {
@@ -45,7 +50,12 @@ export default function ActionMenu({ actions = [], label = "Más acciones", size
       close();
     };
     const onKey = (e) => { if (e.key === "Escape") close(); };
-    const onScroll = (e) => { if (!menuRef.current?.contains(e.target)) close(); };
+    // A scroll (also layout shifts / scroll anchoring) keeps the menu glued to its button; it closes only if the button leaves the screen.
+    const onScroll = (e) => {
+      if (menuRef.current?.contains(e.target)) return;
+      const p = place();
+      if (!p || p.offscreen) close(); else setPos(prev => (prev && prev.top === p.top && prev.left === p.left ? prev : { top: p.top, left: p.left }));
+    };
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
     window.addEventListener("resize", close);
@@ -56,7 +66,7 @@ export default function ActionMenu({ actions = [], label = "Más acciones", size
       window.removeEventListener("resize", close);
       window.removeEventListener("scroll", onScroll, true);
     };
-  }, [pos, close]);
+  }, [pos, close, place]);
 
   if (!items.length) return null;
 

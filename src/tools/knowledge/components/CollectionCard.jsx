@@ -7,19 +7,20 @@
  * fixed-position ActionMenu inside it is never trapped by a transformed
  * ancestor.
  */
-import { BookOpen, PlayCircle } from "lucide-react";
+import { BookOpen, PlayCircle, Pencil } from "lucide-react";
 import CollectionCover from "./CollectionCover.jsx";
 import ActionMenu from "./ActionMenu.jsx";
 import { ProgressBar } from "./common.jsx";
 import { K, serif } from "../theme.js";
 import { plural } from "../utils.js";
 
-export function collectionActions(collection, data, { onOpenCollection, onOpenDocument }) {
+export function collectionActions(collection, data, { onOpenCollection, onOpenDocument, onEditCollection }) {
   const resume = data.getResumeDocument(collection.id);
   const hasProgress = data.getCollectionDocuments(collection.id).some(d => data.getProgress(d.id) > 0);
   return [
     { id: "open", label: "Abrir colección", icon: BookOpen, onSelect: () => onOpenCollection(collection.id) },
     resume && { id: "continue", label: hasProgress ? "Continuar leyendo" : "Empezar a leer", icon: PlayCircle, onSelect: () => onOpenDocument(resume.id) },
+    onEditCollection && { id: "edit", label: "Editar colección", icon: Pencil, onSelect: () => onEditCollection(collection.id) },
   ].filter(Boolean);
 }
 
