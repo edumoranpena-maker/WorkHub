@@ -37,6 +37,8 @@ export function blockText(b) {
     case "example": return `${b.title ?? ""} ${b.text ?? ""}`.trim();
     case "checklist": return (b.items ?? []).map(i => i.text).join(" ");
     case "table": return [...(b.columns ?? []), ...(b.rows ?? []).flat()].join(" ");
+    case "structure": return [b.title, ...(b.nodes ?? []).flatMap(n => [n.title, n.description, n.action]), ...(b.edges ?? []).map(e => e.label),
+      ...(b.matrixCols ?? []).map(c => c.title), ...(b.matrixRows ?? []).flatMap(r => [...Object.values(r.cells ?? {}), r.action, r.result])].filter(Boolean).join(" ");
     default: return b.caption ?? "";
   }
 }

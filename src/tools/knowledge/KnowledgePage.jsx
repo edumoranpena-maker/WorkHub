@@ -23,7 +23,7 @@ import { useState, useEffect, useCallback } from "react";
 import { K, KNOWLEDGE_CSS, ensureKnowledgeFonts } from "./theme.js";
 import { useKnowledgeData } from "./useKnowledgeData.js";
 import { Sidebar, BottomNav, NAV_ITEMS } from "./components/KnowledgeNav.jsx";
-import CreateCollectionDialog from "./components/CreateCollectionDialog.jsx";
+import CollectionDialog from "./components/CollectionDialog.jsx";
 import HomeScreen from "./screens/HomeScreen.jsx";
 import LibraryScreen from "./screens/LibraryScreen.jsx";
 import StudyScreen from "./screens/StudyScreen.jsx";
@@ -52,7 +52,7 @@ export default function KnowledgePage({ isDesktop: isDesktopProp }) {
   const [visited, setVisited] = useState(() => new Set(["home"]));
   const [stacks, setStacks] = useState(EMPTY_STACKS);
   const [collapsed, setCollapsed] = useState(false);
-  const [createOpen, setCreateOpen] = useState(false);
+  const [collectionDialog, setCollectionDialog] = useState(null); // { mode: 'create' } | { mode: 'edit', collectionId }
 
   useEffect(() => { ensureKnowledgeFonts(); }, []);
 
@@ -76,9 +76,14 @@ export default function KnowledgePage({ isDesktop: isDesktopProp }) {
     if (inReader) replaceTop(view); else push(view);
   }, [inReader, push, replaceTop]);
 
-  const handleCreateCollection = (fields) => {
+  const handleSubmitCollection = (fields) => {
+    if (collectionDialog?.mode === "edit") {
+      data.updateCollection(collectionDialog.collectionId, fields);
+      setCollectionDialog(null);
+      return;
+    }
     const col = data.createCollection(fields);
-    setCreateOpen(false);
+    setCollectionDialog(null);
     setVisited(v => new Set(v).add("library"));
     setSection("library");
     setStacks(s => ({ ...s, library: [{ name: "collection", collectionId: col.id }] }));
@@ -88,7 +93,7 @@ export default function KnowledgePage({ isDesktop: isDesktopProp }) {
   const prevView = stack[stack.length - 2];
   const backLabel = prevView?.name === "collection" ? (data.getCollection(prevView.collectionId)?.title ?? sectionLabel) : sectionLabel;
 
-  const common = { data, isDesktop, onOpenCollection: openCollection, onOpenDocument: openDocument, onCreateCollection: () => setCreateOpen(true) };
+  const common = { data, isDesktop, onOpenCollection: openCollection, onOpenDocument: openDocument, onCreateCollection: () => setCollectionDialog({ mode: "create" }), onEditCollection: (collectionId) => setCollectionDialog({ mode: "edit", collectionId }) };
   const roots = {
     home: <HomeScreen {...common} onGoLibrary={() => selectSection("library")} />,
     library: <LibraryScreen {...common} />,
@@ -98,7 +103,7 @@ export default function KnowledgePage({ isDesktop: isDesktopProp }) {
 
   let pushed = null;
   if (top?.name === "collection") {
-    pushed = <CollectionScreen key={`col:${top.collectionId}`} data={data} collectionId={top.collectionId} isDesktop={isDesktop} backLabel={backLabel} onBack={pop} onOpenDocument={openDocument} />;
+    pushed = <CollectionScreen key={`col:${top.collectionId}`} data={data} collectionId={top.collectionId} isDesktop={isDesktop} backLabel={backLabel} onBack={pop} onOpenDocument={openDocument} onEditCollection={common.onEditCollection} />;
   } else if (top?.name === "reader") {
     pushed = <ReaderScreen key={`doc:${top.documentId}`} data={data} documentId={top.documentId} focusBlockId={top.focusBlockId} startInEdit={top.edit}
       isDesktop={isDesktop} backLabel={backLabel} onBack={pop} onOpenDocument={openDocument} />;
@@ -121,7 +126,10 @@ export default function KnowledgePage({ isDesktop: isDesktopProp }) {
 
       {!isDesktop && !inReader && <BottomNav active={section} onSelect={selectSection} />}
 
-      <CreateCollectionDialog open={createOpen} isDesktop={isDesktop} onClose={() => setCreateOpen(false)} onCreate={handleCreateCollection} />
+      <CollectionDialog
+        key={collectionDialog ? `${collectionDialog.mode}:${collectionDialog.collectionId ?? "new"}` : "closed"}
+        open={!!collectionDialog} mode={collectionDialog?.mode} initial={collectionDialog?.mode === "edit" ? data.getCollection(collectionDialog.collectionId) : null}
+        isDesktop={isDesktop} onClose={() => setCollectionDialog(null)} onSubmit={handleSubmitCollection} />
     </div>
   );
 }

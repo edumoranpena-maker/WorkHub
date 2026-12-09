@@ -76,16 +76,22 @@ export function useKnowledgeData() {
     setActivity(prev => [{ id: uid("act"), kind, targetType, targetId, at: new Date().toISOString() }, ...prev].slice(0, 30));
   }, []);
 
-  const createCollection = useCallback(({ title, description = "", category, cover }) => {
+  const createCollection = useCallback(({ title, subtitle = "", description = "", category, cover, featured = false }) => {
     const now = new Date().toISOString();
     const col = {
-      id: uid("c"), title: title.trim(), subtitle: category, description: description.trim(),
-      category, cover, featured: false, createdAt: now, updatedAt: now,
+      id: uid("c"), title: title.trim(), subtitle: subtitle.trim(), description: description.trim(),
+      category, cover, featured, createdAt: now, updatedAt: now,
     };
     setCollections(prev => [col, ...prev]);
     logActivity("create", "collection", col.id);
     return col;
   }, [logActivity]);
+
+  const updateCollection = useCallback((id, { title, subtitle = "", description = "", category, cover, featured }) => {
+    setCollections(prev => prev.map(c => c.id === id
+      ? { ...c, title: title.trim(), subtitle: subtitle.trim(), description: description.trim(), category, cover, featured: !!featured, updatedAt: new Date().toISOString() }
+      : c));
+  }, []);
 
   const createChapter = useCallback((collectionId, title) => {
     const order = chapters.filter(c => c.collectionId === collectionId).length + 1;
@@ -149,7 +155,7 @@ export function useKnowledgeData() {
     getChapters, getChapterDocuments, getCollectionDocuments,
     getProgress, getCollectionProgress, getResumeDocument,
     isSaved, toggleSaved,
-    createCollection, createChapter, createDocument, updateDocument,
+    createCollection, updateCollection, createChapter, createDocument, updateDocument,
     setProgress, touchRead, logActivity,
   };
 }
