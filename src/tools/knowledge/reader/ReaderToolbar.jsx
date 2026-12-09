@@ -30,19 +30,20 @@ const Divider = () => <span aria-hidden="true" style={{ width: 1, height: 22, ba
 const Hint = ({ children }) => <span style={{ fontSize: 13.5, color: K.textMute, whiteSpace: "nowrap", padding: "0 6px" }}>{children}</span>;
 
 export default function ReaderToolbar({
-  mode, isDesktop, selected, canMoveUp, canMoveDown, fragmentSaved,
+  mode, isDesktop, floating, selected, canMoveUp, canMoveDown, fragmentSaved,
   onInsert, onMove, onDuplicate, onDelete, onPatchSelected, onToggleFragment, onClearSelection,
 }) {
   let content;
   if (mode === "read") {
     const saveable = selected && SAVEABLE_TYPES.includes(selected.type);
-    content = saveable ? (
+    // Reading mode never reserves permanent space: the toolbar only exists while a
+    // saveable block is selected (and floats over the document, see `floating`).
+    if (!saveable) return null;
+    content = (
       <>
         <TBtn icon={fragmentSaved ? BookmarkCheck : Bookmark} label={fragmentSaved ? "Quitar fragmento" : "Guardar fragmento"} active={fragmentSaved} onClick={onToggleFragment} />
         <TBtn icon={X} label="Deseleccionar" onClick={onClearSelection} />
       </>
-    ) : (
-      <Hint>{isDesktop ? "Selecciona un párrafo para guardarlo como fragmento." : "Toca un párrafo para guardarlo."}</Hint>
     );
   } else {
     const has = !!selected;
@@ -72,9 +73,13 @@ export default function ReaderToolbar({
     );
   }
 
+  const floatStyle = floating ? {
+    position: "absolute", bottom: 14, left: "50%", transform: "translateX(-50%)", zIndex: 6, maxWidth: "calc(100% - 24px)",
+    borderRadius: 14, border: `1px solid ${K.borderStrong}`, boxShadow: "0 10px 30px -8px rgba(40,30,15,.4)", padding: "4px 6px",
+  } : null;
   return (
     <div role="toolbar" aria-label="Herramientas del documento" className="no-scrollbar"
-      style={{
+      style={floatStyle ? { display: "flex", alignItems: "center", gap: 2, overflowX: "auto", background: K.surface, ...floatStyle } : {
         display: "flex", alignItems: "center", gap: 2, overflowX: "auto", flexShrink: 0, minHeight: 50,
         padding: isDesktop ? "7px 24px" : "7px 12px", background: K.surface,
         borderBottom: isDesktop ? `1px solid ${K.border}` : "none", borderTop: isDesktop ? "none" : `1px solid ${K.border}`,

@@ -6,11 +6,12 @@
  * content is editable in place. State is owned by the parent (ReaderScreen →
  * useKnowledgeData); this file is purely controlled.
  */
-import { useRef, useLayoutEffect, useEffect } from "react";
 import { Info, Lightbulb, AlertTriangle, Sparkles, Image as ImageIcon, Play, Check, Plus, X, BookmarkCheck } from "lucide-react";
 import { K, serif, sans } from "../theme.js";
 import { SAVEABLE_TYPES } from "./blockFactory.js";
 import { uid } from "../utils.js";
+import AutoText from "./AutoText.jsx";
+import StructureBlock from "./structure/StructureBlock.jsx";
 
 const TONES = {
   info: { color: K.blue, bg: "#e6eef2", icon: Info, label: "Información" },
@@ -18,17 +19,6 @@ const TONES = {
   warning: { color: K.amber, bg: "#f6ecd6", icon: AlertTriangle, label: "Atención" },
 };
 export const TONE_OPTIONS = Object.entries(TONES).map(([id, t]) => ({ id, label: t.label }));
-
-function AutoText({ value, onChange, placeholder, style, ariaLabel }) {
-  const ref = useRef(null);
-  const fit = () => { const el = ref.current; if (el) { el.style.height = "auto"; el.style.height = `${el.scrollHeight}px`; } };
-  useLayoutEffect(fit, [value]);
-  useEffect(() => { window.addEventListener("resize", fit); return () => window.removeEventListener("resize", fit); }, []);
-  return (
-    <textarea ref={ref} rows={1} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={ariaLabel}
-      style={{ display: "block", width: "100%", boxSizing: "border-box", border: "none", outline: "none", background: "transparent", padding: 0, margin: 0, overflow: "hidden", resize: "none", fontFamily: "inherit", ...style }} />
-  );
-}
 
 const bodyFont = { fontFamily: serif, fontSize: 18, lineHeight: 1.75, color: K.text };
 
@@ -180,10 +170,10 @@ function TableBlock({ block, editing, onChange }) {
 
 const RENDERERS = {
   heading: Heading, paragraph: Paragraph, callout: Callout, example: Example,
-  checklist: Checklist, image: Media, video: Media, table: TableBlock,
+  checklist: Checklist, image: Media, video: Media, table: TableBlock, structure: StructureBlock,
 };
 
-export default function BlockView({ block, editing, selected, savedFragment, onSelect, onChange }) {
+export default function BlockView({ block, editing, selected, savedFragment, isDesktop, onSelect, onChange }) {
   const Body = RENDERERS[block.type];
   if (!Body) return null;
   const selectable = editing || SAVEABLE_TYPES.includes(block.type);
@@ -206,7 +196,7 @@ export default function BlockView({ block, editing, selected, savedFragment, onS
         boxShadow: selected ? `inset 3px 0 0 ${K.accent}` : savedFragment ? `inset 3px 0 0 ${K.borderStrong}` : "none",
         transition: "background .15s",
       }}>
-      <Body block={block} editing={editing} onChange={onChange} />
+      <Body block={block} editing={editing} selected={selected} isDesktop={isDesktop} onChange={onChange} />
       {savedFragment && (
         <BookmarkCheck size={15} color={K.accent} aria-label="Fragmento guardado" style={{ position: "absolute", top: 9, right: 8 }} />
       )}
