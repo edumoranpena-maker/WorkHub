@@ -88,6 +88,52 @@ const pl1a = blocks("pl1a");
 const pl2a = blocks("pl2a");
 const g1a = blocks("g1a");
 
+// ── Estructura blocks (sample data for the four kinds) ─────────────────────
+const N = (id, type, title, extra = {}) => ({ id, type, title, description: "", action: "", ...extra });
+const E = (id, from, to, label = "") => ({ id, from, to, label });
+
+const S_DECISION = {
+  id: "r2a-s1", type: "structure", kind: "decision", orientation: "h", title: "¿Qué hago al llegar al límite diario?",
+  nodes: [
+    N("n1", "start", "Inicio de sesión"),
+    N("n2", "condition", "¿Pérdida del día ≥ 2R?", { description: "Se mide sobre el riesgo inicial de cada operación." }),
+    N("n3", "action", "Cerrar la plataforma", { action: "Anotar qué ocurrió" }),
+    N("n4", "condition", "¿Hay una señal válida del plan?"),
+    N("n5", "action", "Operar con riesgo normal", { action: "1 % del capital" }),
+    N("n6", "result", "Esperar la siguiente sesión"),
+  ],
+  edges: [E("e1", "n1", "n2"), E("e2", "n2", "n3", "Sí"), E("e3", "n2", "n4", "No"), E("e4", "n4", "n5", "Sí"), E("e5", "n4", "n6", "No"), E("e6", "n3", "n6", "Después")],
+};
+const S_FLOW = {
+  id: "p1b-s1", type: "structure", kind: "flow", orientation: "h", title: "Después de una pérdida",
+  nodes: [
+    N("n1", "start", "Pérdida registrada"),
+    N("n2", "condition", "¿Cuántas pérdidas seguidas?"),
+    N("n3", "action", "Seguir con el plan"),
+    N("n4", "action", "Pausa de 15 minutos", { action: "Anotar qué ocurrió" }),
+    N("n5", "result", "Cerrar la sesión"),
+  ],
+  edges: [E("e1", "n1", "n2"), E("e2", "n2", "n3", "Una"), E("e3", "n2", "n4", "Dos"), E("e4", "n2", "n5", "Tres o más")],
+};
+const S_HIERARCHY = {
+  id: "g1a-s1", type: "structure", kind: "hierarchy", orientation: "v", title: "Familias de términos",
+  nodes: [
+    N("n1", "start", "Glosario"),
+    N("n2", "condition", "Precio"), N("n3", "action", "Pip"), N("n4", "action", "Spread"),
+    N("n5", "condition", "Riesgo"), N("n6", "action", "Multiplicador R"), N("n7", "action", "Drawdown"),
+  ],
+  edges: [E("e1", "n1", "n2"), E("e2", "n2", "n3"), E("e3", "n2", "n4"), E("e4", "n1", "n5"), E("e5", "n5", "n6"), E("e6", "n5", "n7")],
+};
+const S_MATRIX = {
+  id: "pl1a-s1", type: "structure", kind: "matrix", orientation: "h", title: "Decisión de entrada",
+  matrixCols: [{ id: "c1", title: "Estructura" }, { id: "c2", title: "Zona" }, { id: "c3", title: "Confirmación" }],
+  matrixRows: [
+    { id: "r1", cells: { c1: "A favor", c2: "Sí", c3: "Sí" }, action: "Entrar con riesgo del 1 %", result: "Operación válida" },
+    { id: "r2", cells: { c1: "A favor", c2: "Sí", c3: "No" }, action: "Esperar confirmación", result: "Sin operación todavía" },
+    { id: "r3", cells: { c1: "En contra", c2: "—", c3: "—" }, action: "No operar", result: "Sin operación" },
+  ],
+};
+
 export const DOCUMENTS = [
   doc("d-f1a", "ch-f1", "c-fundamentos", 1, "Participantes y liquidez", ago(60 * 24 * 6), [
     f1a.p("Un mercado es, ante todo, un lugar donde compradores y vendedores se encuentran. Quién participa y con qué tamaño determina cómo se mueve el precio."),
@@ -141,6 +187,7 @@ export const DOCUMENTS = [
     r2a.h2("Reglas simples"),
     r2a.checklist(["Pérdida máxima diaria: 2R", "Pérdida máxima semanal: 5R", "Tras alcanzar el límite, cerrar la plataforma"]),
     r2a.callout("warning", "El límite no se negocia", "El momento en que más tentación hay de saltarse el límite es justo cuando más importa respetarlo."),
+    S_DECISION,
   ]),
   doc("d-p1a", "ch-p1", "c-psicologia", 1, "Rutina previa a la sesión", ago(60 * 24 * 2), [
     p1a.p("Una rutina previa reduce las decisiones improvisadas. Su objetivo es llegar a la primera operación con el contexto claro y la cabeza fría."),
@@ -152,10 +199,12 @@ export const DOCUMENTS = [
     p1b.h2("Después del stop"),
     p1b.p("Detente, respira y anota qué ocurrió antes de volver a mirar el gráfico. La pausa rompe la cadena emocional."),
     p1b.example("Protocolo de pausa", "Tras dos pérdidas seguidas, cierra la plataforma 15 minutos, anota qué ocurrió y regresa solo si la siguiente operación cumple el plan completo."),
+    S_FLOW,
   ]),
   doc("d-pl1a", "ch-pl1", "c-plan", 1, "Reglas de entrada y salida", ago(60 * 24 * 5), [
     pl1a.p("Un plan es una lista de condiciones escritas que decide cuándo entras, cuándo sales y cuánto arriesgas. Si no se puede escribir, no se puede revisar."),
     pl1a.checklist(["Contexto: ¿la estructura respalda la dirección?", "Zona: ¿hay un nivel claro cerca?", "Confirmación: ¿ocurrió el gatillo definido?", "Riesgo: ¿el tamaño respeta el 1 %?"]),
+    S_MATRIX,
   ]),
   doc("d-pl2a", "ch-pl2", "c-plan", 1, "Revisión semanal", ago(60 * 24 * 5), [
     pl2a.p("La revisión semanal convierte la experiencia en datos. Se hace siempre el mismo día y con las mismas preguntas."),
@@ -170,6 +219,7 @@ export const DOCUMENTS = [
     g1a.p("Diferencia entre el precio de compra y el de venta. Es el coste implícito de entrar en el mercado."),
     g1a.h3("Drawdown"),
     g1a.p("Caída desde un máximo de capital hasta el siguiente mínimo, expresada en porcentaje o en R."),
+    S_HIERARCHY,
   ]),
 ];
 
