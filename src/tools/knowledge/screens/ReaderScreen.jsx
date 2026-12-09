@@ -64,6 +64,7 @@ export default function ReaderScreen({ data, documentId, focusBlockId, startInEd
   const [selectedId, setSelectedId] = useState(null);
   const [tocOpen, setTocOpen] = useState(() => typeof window !== "undefined" && window.innerWidth >= 1100);
   const [tocSheet, setTocSheet] = useState(false);
+  const [hintOn, setHintOn] = useState(true); // transient "how to save a fragment" hint
   const scrollRef = useRef(null);
   const dirtyRef = useRef(false);
   const revealRef = useRef(null); // block id to scroll to after the next render
@@ -85,6 +86,12 @@ export default function ReaderScreen({ data, documentId, focusBlockId, startInEd
     revealRef.current = null;
     document.getElementById(`kn-block-${id}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   });
+
+  useEffect(() => {
+    if (!hintOn) return;
+    const t = setTimeout(() => setHintOn(false), 10000);
+    return () => clearTimeout(t);
+  }, [hintOn]);
 
   const editing = mode === "edit";
   const blocks = doc?.blocks ?? [];
@@ -173,16 +180,17 @@ export default function ReaderScreen({ data, documentId, focusBlockId, startInEd
 
   const toc = <TableOfContents data={data} collection={col} currentDocId={doc.id} blocks={blocks} onOpenDocument={openDoc} onJump={jump} />;
 
-  const toolbar = (
+  const toolbarProps = (floating) => (
     <ReaderToolbar
-      mode={mode} isDesktop={isDesktop} selected={selected} fragmentSaved={fragmentSaved}
+      floating={floating} mode={mode} isDesktop={isDesktop} selected={selected} fragmentSaved={fragmentSaved}
       canMoveUp={selIndex > 0} canMoveDown={selIndex >= 0 && selIndex < blocks.length - 1}
       onInsert={insert} onMove={move} onDuplicate={duplicate} onDelete={remove}
       onPatchSelected={(p) => selected && patchBlock(selected.id, p)}
       onToggleFragment={toggleFragment} onClearSelection={() => setSelectedId(null)} />
   );
+  const toolbar = toolbarProps(false);
 
-  const article = (
+  const scroller = (
     <div ref={scrollRef} onScroll={trackProgress} className="kn-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", background: K.bg }}>
       <article
         onClick={(e) => { if (!e.target.closest("[data-block]")) setSelectedId(null); }}
@@ -208,7 +216,7 @@ export default function ReaderScreen({ data, documentId, focusBlockId, startInEd
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: editing ? 6 : 10 }}>
             {blocks.map(b => (
-              <BlockView key={b.id} block={b} editing={editing} selected={b.id === selectedId}
+              <BlockView key={b.id} block={b} editing={editing} selected={b.id === selectedId} isDesktop={isDesktop}
                 savedFragment={!editing && data.isSaved("fragment", b.id)}
                 onSelect={setSelectedId} onChange={(patch) => patchBlock(b.id, patch)} />
             ))}
@@ -222,6 +230,24 @@ export default function ReaderScreen({ data, documentId, focusBlockId, startInEd
           </nav>
         )}
       </article>
+    </div>
+  );
+
+  // Floating layer: the save-fragment toolbar (reading) and a hint that fades
+  // after 10 s. Neither takes layout space away from the document.
+  const hint = !editing && hintOn && !selected && (
+    <div style={{ position: "absolute", top: 12, left: 0, right: 0, display: "flex", justifyContent: "center", pointerEvents: "none", zIndex: 6, padding: "0 16px" }}>
+      <div role="status" className="kn-enter"
+        style={{ padding: "8px 14px", borderRadius: 20, background: "rgba(32,27,20,.88)", color: "#fff8f2", fontSize: 13, fontWeight: 500, textAlign: "center", boxShadow: "0 6px 20px -6px rgba(0,0,0,.4)" }}>
+        {isDesktop ? "Selecciona un párrafo para guardarlo como fragmento." : "Toca un párrafo para guardarlo como fragmento."}
+      </div>
+    </div>
+  );
+  const article = (
+    <div style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+      {scroller}
+      {hint}
+      {!editing && toolbarProps(true)}
     </div>
   );
 
@@ -242,7 +268,7 @@ export default function ReaderScreen({ data, documentId, focusBlockId, startInEd
             <IconBtn icon={docSaved ? BookmarkCheck : Bookmark} label={docSaved ? "Quitar de guardados" : "Guardar documento"} active={docSaved} onClick={() => data.toggleSaved({ type: "document", refId: doc.id })} />
             <ActionMenu actions={menuActions} label="Acciones del documento" size={38} />
           </div>
-          {toolbar}
+          {editing && toolbar}
           {article}
         </div>
       </div>
@@ -258,7 +284,7 @@ export default function ReaderScreen({ data, documentId, focusBlockId, startInEd
         <ActionMenu actions={menuActions} label="Acciones del documento" size={38} />
       </div>
       {article}
-      {toolbar}
+      {editing && toolbar}
       <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 10px max(8px, env(safe-area-inset-bottom))", background: K.surface, borderTop: `1px solid ${K.border}`, flexShrink: 0 }}>
         <button type="button" onClick={() => setTocSheet(true)} style={mobileBtn(false)}><List size={17} /> Índice</button>
         {!editing && (

@@ -62,10 +62,10 @@ function RecentRow({ collection, data, actions, onOpen }) {
   );
 }
 
-export default function HomeScreen({ data, isDesktop, onOpenCollection, onOpenDocument, onGoLibrary, onCreateCollection }) {
+export default function HomeScreen({ data, isDesktop, onOpenCollection, onOpenDocument, onEditCollection, onGoLibrary, onCreateCollection }) {
   const featured = data.collections.filter(c => c.featured);
   const recent = [...data.collections].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)).slice(0, 4);
-  const nav = { onOpenCollection, onOpenDocument };
+  const nav = { onOpenCollection, onOpenDocument, onEditCollection };
   const activity = data.activity
     .map(a => {
       const target = a.targetType === "collection" ? data.getCollection(a.targetId)

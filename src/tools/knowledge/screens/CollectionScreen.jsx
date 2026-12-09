@@ -4,7 +4,7 @@
  * memory, via useKnowledgeData) so an empty collection is actually usable.
  */
 import { useState } from "react";
-import { BookOpen, Plus, Bookmark, BookmarkCheck, FileText, Check, FilePlus2, PlayCircle } from "lucide-react";
+import { BookOpen, Plus, Bookmark, BookmarkCheck, FileText, Check, FilePlus2, PlayCircle, Pencil } from "lucide-react";
 import { ScreenScroll, BackButton, ProgressBar, EmptyState, PrimaryAction, GhostAction, SectionTitle } from "../components/common.jsx";
 import CollectionCover from "../components/CollectionCover.jsx";
 import ActionMenu from "../components/ActionMenu.jsx";
@@ -40,7 +40,7 @@ function DocRow({ doc, data, onOpen }) {
   );
 }
 
-export default function CollectionScreen({ data, collectionId, isDesktop, backLabel, onBack, onOpenDocument }) {
+export default function CollectionScreen({ data, collectionId, isDesktop, backLabel, onBack, onOpenDocument, onEditCollection }) {
   const collection = data.getCollection(collectionId);
   const [dialog, setDialog] = useState(null); // { kind: 'chapter' } | { kind: 'document', chapterId }
   if (!collection) return <ScreenScroll isDesktop={isDesktop}><EmptyState title="Colección no encontrada" action={{ label: "Volver", onClick: onBack }} /></ScreenScroll>;
@@ -61,6 +61,7 @@ export default function CollectionScreen({ data, collectionId, isDesktop, backLa
 
   const headerActions = [
     resume && { id: "resume", label: started ? "Continuar leyendo" : "Empezar a leer", icon: PlayCircle, onSelect: () => onOpenDocument(resume.id) },
+    { id: "edit", label: "Editar colección", icon: Pencil, onSelect: () => onEditCollection(collection.id) },
     { id: "chapter", label: "Nuevo capítulo", icon: FilePlus2, onSelect: () => setDialog({ kind: "chapter" }) },
   ].filter(Boolean);
 
@@ -73,6 +74,7 @@ export default function CollectionScreen({ data, collectionId, isDesktop, backLa
         <div style={{ flex: 1, minWidth: 0 }}>
           <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: K.accent }}>{collection.category}</span>
           <h1 style={{ margin: "6px 0 6px", fontFamily: serif, fontSize: isDesktop ? 38 : 24, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.1 }}>{collection.title}</h1>
+          {collection.subtitle && <div style={{ margin: "0 0 8px", fontFamily: serif, fontSize: isDesktop ? 18 : 15, fontStyle: "italic", color: K.textSoft }}>{collection.subtitle}</div>}
           {collection.description && <p style={{ margin: "0 0 12px", fontFamily: serif, fontSize: isDesktop ? 16.5 : 14, lineHeight: 1.6, color: K.textSoft, maxWidth: 560 }}>{collection.description}</p>}
           <div style={{ fontSize: 13, color: K.textMute, marginBottom: 12 }}>
             {plural(chapters.length, "capítulo", "capítulos")} · {plural(prog.total, "documento", "documentos")}
@@ -82,6 +84,7 @@ export default function CollectionScreen({ data, collectionId, isDesktop, backLa
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
             {resume && <PrimaryAction icon={PlayCircle} onClick={() => onOpenDocument(resume.id)}>{started ? "Continuar leyendo" : "Empezar a leer"}</PrimaryAction>}
             {isDesktop && <GhostAction icon={Plus} onClick={() => setDialog({ kind: "chapter" })}>Nuevo capítulo</GhostAction>}
+            <GhostAction icon={Pencil} onClick={() => onEditCollection(collection.id)}>{isDesktop ? "Editar colección" : "Editar"}</GhostAction>
             <ActionMenu actions={headerActions} label="Acciones de la colección" size={42} bordered />
           </div>
         </div>

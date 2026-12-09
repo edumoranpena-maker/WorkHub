@@ -14,11 +14,11 @@ import { plural } from "../utils.js";
 
 const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
-export default function LibraryScreen({ data, isDesktop, onOpenCollection, onOpenDocument, onCreateCollection }) {
+export default function LibraryScreen({ data, isDesktop, onOpenCollection, onOpenDocument, onEditCollection, onCreateCollection }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Todas");
   const [sort, setSort] = useState("recent"); // recent | az
-  const nav = { onOpenCollection, onOpenDocument };
+  const nav = { onOpenCollection, onOpenDocument, onEditCollection };
 
   const list = useMemo(() => {
     const q = norm(query.trim());
