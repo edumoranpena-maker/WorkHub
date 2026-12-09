@@ -3,51 +3,125 @@
  *
  * Knowledge Tool's single entry point — wired into Tools.jsx's TOOLS registry
  * exactly like RiskCalculatorPage / ChecklistsPage / StickyNotesPage.
- * ToolPortal (Tools.jsx) already supplies the fullscreen overlay, the
- * "← Tools" topbar and the open/close lifecycle; this file only renders the
- * tool's body.
+ * ToolPortal (Tools.jsx) supplies the fullscreen overlay, the "← Tools"
+ * topbar and the open/close lifecycle; this file is the mini app inside it.
  *
- * PLACEHOLDER: no functionality yet (by design — integration pass only).
- * No Supabase, no persistence, no local state. It exists so the Portal can be
- * opened/closed/reopened and verified end to end.
+ * Internal navigation is plain component state (same pattern as
+ * ChecklistsPage) — NOT a new route or portal system:
+ *   • `section`  — Inicio · Biblioteca · Estudio · Guardados
+ *   • `stacks`   — one drill-down stack per section (collection → reader),
+ *                  so switching sections keeps where you were in each.
+ * Section roots stay mounted (hidden) once visited, so search/filters/study
+ * state survive; everything unmounts together when the Portal closes.
+ *
+ * Desktop: expandable/collapsible Sidebar (locked to its rail while reading).
+ * Mobile : BottomNav (hidden while reading → document goes full screen).
+ *
+ * Data: useKnowledgeData (mock, in memory). No Supabase/Gemini/storage yet.
  */
-import { BookOpen } from "lucide-react";
-import { PageContainer } from "../../lib/layout.jsx";
+import { useState, useEffect, useCallback } from "react";
+import { K, KNOWLEDGE_CSS, ensureKnowledgeFonts } from "./theme.js";
+import { useKnowledgeData } from "./useKnowledgeData.js";
+import { Sidebar, BottomNav, NAV_ITEMS } from "./components/KnowledgeNav.jsx";
+import CreateCollectionDialog from "./components/CreateCollectionDialog.jsx";
+import HomeScreen from "./screens/HomeScreen.jsx";
+import LibraryScreen from "./screens/LibraryScreen.jsx";
+import StudyScreen from "./screens/StudyScreen.jsx";
+import SavedScreen from "./screens/SavedScreen.jsx";
+import CollectionScreen from "./screens/CollectionScreen.jsx";
+import ReaderScreen from "./screens/ReaderScreen.jsx";
 
-const font = "'DM Sans', sans-serif";
-const C = {
-  card: "#121212", border: "#1c1c2e",
-  text: "#fafafa", textMuted: "#8e8e8e", gold: "#d4a843",
-};
+const EMPTY_STACKS = { home: [], library: [], study: [], saved: [] };
+
+function Layer({ active, children }) {
+  return (
+    <div aria-hidden={!active}
+      style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", visibility: active ? "visible" : "hidden" }}>
+      {children}
+    </div>
+  );
+}
 
 // ToolPortal passes isDesktop down (single source of truth, no extra resize
 // listener here). `?? true` only matters if rendered outside ToolPortal.
 export default function KnowledgePage({ isDesktop: isDesktopProp }) {
   const isDesktop = isDesktopProp ?? true;
+  const data = useKnowledgeData();
+
+  const [section, setSection] = useState("home");
+  const [visited, setVisited] = useState(() => new Set(["home"]));
+  const [stacks, setStacks] = useState(EMPTY_STACKS);
+  const [collapsed, setCollapsed] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+
+  useEffect(() => { ensureKnowledgeFonts(); }, []);
+
+  const stack = stacks[section];
+  const top = stack[stack.length - 1] ?? null;
+  const inReader = top?.name === "reader";
+
+  const selectSection = useCallback((id) => {
+    if (id === section) { setStacks(s => (s[id].length ? { ...s, [id]: [] } : s)); return; } // re-tap = back to the section root
+    setVisited(v => (v.has(id) ? v : new Set(v).add(id)));
+    setSection(id);
+  }, [section]);
+
+  const push = useCallback((view) => setStacks(s => ({ ...s, [section]: [...s[section], view] })), [section]);
+  const replaceTop = useCallback((view) => setStacks(s => ({ ...s, [section]: [...s[section].slice(0, -1), view] })), [section]);
+  const pop = useCallback(() => setStacks(s => ({ ...s, [section]: s[section].slice(0, -1) })), [section]);
+
+  const openCollection = useCallback((collectionId) => push({ name: "collection", collectionId }), [push]);
+  const openDocument = useCallback((documentId, opts = {}) => {
+    const view = { name: "reader", documentId, focusBlockId: opts.focusBlockId, edit: !!opts.edit };
+    if (inReader) replaceTop(view); else push(view);
+  }, [inReader, push, replaceTop]);
+
+  const handleCreateCollection = (fields) => {
+    const col = data.createCollection(fields);
+    setCreateOpen(false);
+    setVisited(v => new Set(v).add("library"));
+    setSection("library");
+    setStacks(s => ({ ...s, library: [{ name: "collection", collectionId: col.id }] }));
+  };
+
+  const sectionLabel = NAV_ITEMS.find(n => n.id === section)?.label ?? "";
+  const prevView = stack[stack.length - 2];
+  const backLabel = prevView?.name === "collection" ? (data.getCollection(prevView.collectionId)?.title ?? sectionLabel) : sectionLabel;
+
+  const common = { data, isDesktop, onOpenCollection: openCollection, onOpenDocument: openDocument, onCreateCollection: () => setCreateOpen(true) };
+  const roots = {
+    home: <HomeScreen {...common} onGoLibrary={() => selectSection("library")} />,
+    library: <LibraryScreen {...common} />,
+    study: <StudyScreen isDesktop={isDesktop} />,
+    saved: <SavedScreen {...common} />,
+  };
+
+  let pushed = null;
+  if (top?.name === "collection") {
+    pushed = <CollectionScreen key={`col:${top.collectionId}`} data={data} collectionId={top.collectionId} isDesktop={isDesktop} backLabel={backLabel} onBack={pop} onOpenDocument={openDocument} />;
+  } else if (top?.name === "reader") {
+    pushed = <ReaderScreen key={`doc:${top.documentId}`} data={data} documentId={top.documentId} focusBlockId={top.focusBlockId} startInEdit={top.edit}
+      isDesktop={isDesktop} backLabel={backLabel} onBack={pop} onOpenDocument={openDocument} />;
+  }
 
   return (
-    <PageContainer isDesktop={isDesktop} variant="workspace">
-      <div data-testid="knowledge-placeholder" style={{ padding: isDesktop ? "24px 0 40px" : "16px 14px 32px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 18 }}>
-          <BookOpen size={isDesktop ? 22 : 18} color={C.gold} strokeWidth={2} />
-          <h1 style={{ margin: 0, fontFamily: font, fontSize: isDesktop ? 22 : 18, fontWeight: 800, color: C.text, letterSpacing: "-0.02em" }}>
-            Knowledge
-          </h1>
-        </div>
+    <div className="kn-root" style={{ position: "relative", display: "flex", flexDirection: isDesktop ? "row" : "column", height: "100%", minHeight: 0, background: K.bg, overflow: "hidden" }}>
+      <style>{KNOWLEDGE_CSS}</style>
 
-        <div style={{
-          minHeight: 240, borderRadius: 16, border: `1px dashed ${C.border}`, background: C.card,
-          display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, padding: 24, textAlign: "center",
-        }}>
-          <div style={{ width: 44, height: 44, borderRadius: 12, background: `${C.gold}18`, border: `1px solid ${C.gold}30`, display: "flex", alignItems: "center", justifyContent: "center" }}>
-            <BookOpen size={20} color={C.gold} strokeWidth={1.8} />
-          </div>
-          <span style={{ fontFamily: font, fontSize: 14, fontWeight: 700, color: C.text }}>Knowledge Portal</span>
-          <span style={{ fontFamily: font, fontSize: 13, color: C.textMuted, lineHeight: 1.5 }}>
-            Integración lista. La funcionalidad llegará próximamente.
-          </span>
-        </div>
-      </div>
-    </PageContainer>
+      {isDesktop && (
+        <Sidebar active={section} onSelect={selectSection} collapsed={collapsed} onToggle={() => setCollapsed(c => !c)} locked={inReader} />
+      )}
+
+      <main style={{ position: "relative", flex: 1, minWidth: 0, minHeight: 0 }}>
+        {NAV_ITEMS.filter(n => visited.has(n.id)).map(n => (
+          <Layer key={n.id} active={n.id === section && !top}>{roots[n.id]}</Layer>
+        ))}
+        {pushed && <Layer key={`pushed:${section}`} active>{pushed}</Layer>}
+      </main>
+
+      {!isDesktop && !inReader && <BottomNav active={section} onSelect={selectSection} />}
+
+      <CreateCollectionDialog open={createOpen} isDesktop={isDesktop} onClose={() => setCreateOpen(false)} onCreate={handleCreateCollection} />
+    </div>
   );
 }
