@@ -28,7 +28,7 @@ export default function ActionMenu({ actions = [], label = "Más acciones", size
   const place = useCallback(() => {
     const r = btnRef.current?.getBoundingClientRect();
     if (!r) return null;
-    const est = items.length * 42 + 12;
+    const est = items.length * 42 + items.filter(a => a.divider).length * 9 + items.filter(a => a.sub).length * 12 + 12;
     let left = align === "right" ? r.right - MENU_W : r.left;
     left = Math.max(8, Math.min(left, window.innerWidth - MENU_W - 8));
     let top = r.bottom + 6;
@@ -96,18 +96,24 @@ export default function ActionMenu({ actions = [], label = "Más acciones", size
           {items.map(a => {
             const Icon = a.icon;
             return (
+              <div key={a.id}>
+              {a.divider && <div role="separator" style={{ height: 1, background: K.border, margin: "4px 2px" }} />}
               <button
-                key={a.id} type="button" role="menuitem" className="kn-hover"
+                type="button" role="menuitem" className="kn-hover" disabled={a.disabled}
                 onClick={(e) => { e.stopPropagation(); close(); a.onSelect(); }}
                 style={{
-                  display: "flex", alignItems: "center", gap: 10, width: "100%", height: 42, padding: "0 10px",
-                  borderRadius: 8, border: "none", background: "transparent", cursor: "pointer", textAlign: "left",
+                  display: "flex", alignItems: "center", gap: 10, width: "100%", height: a.sub ? 50 : 42, padding: "0 10px",
+                  borderRadius: 8, border: "none", background: "transparent", cursor: a.disabled ? "not-allowed" : "pointer", textAlign: "left", opacity: a.disabled ? 0.4 : 1,
                   fontFamily: sans, fontSize: 13.5, fontWeight: 500, color: a.danger ? K.danger : K.text,
                 }}>
                 {Icon && <Icon size={16} color={a.danger ? K.danger : K.textSoft} />}
-                <span style={{ flex: 1 }}>{a.label}</span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  {a.label}
+                  {a.sub && <span style={{ display: "block", fontSize: 12, fontWeight: 400, color: K.textMute, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{a.sub}</span>}
+                </span>
                 {a.active && <Check size={16} color={K.accent} />}
               </button>
+              </div>
             );
           })}
         </div>
