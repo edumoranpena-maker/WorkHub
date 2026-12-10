@@ -2,8 +2,9 @@
  * ReaderScreen.jsx — document reader / editor.
  *
  * Desktop: [index panel] | [header · contextual toolbar · centered document].
- * Mobile : full-screen document, compact header, contextual toolbar + bottom
- *          bar; the index opens as a bottom sheet.
+ * Mobile : full-screen document under ONE compact top bar (back · title · save
+ *          · ⋮). Índice, anterior/siguiente, modo and theme live in the ⋮ menu;
+ *          the index opens as a bottom sheet. No permanent bottom bar.
  *
  * Content is a block array (see reader/blockFactory.js); every edit goes
  * through data.updateDocument so the screen holds no copy of the document.
@@ -11,7 +12,7 @@
  * Images/videos are blocks inside the document — no standalone media library.
  */
 import { useState, useRef, useEffect, useCallback } from "react";
-import { List, Eye, Pencil, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Check, FileText } from "lucide-react";
+import { List, Eye, Pencil, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Check, FileText, Moon, Sun } from "lucide-react";
 import { BackButton, EmptyState, Mono } from "../components/common.jsx";
 import ActionMenu from "../components/ActionMenu.jsx";
 import Dialog from "../components/Dialog.jsx";
@@ -25,7 +26,7 @@ import { blockText, formatRelative, readMinutes } from "../utils.js";
 function IconBtn({ icon: Icon, label, onClick, active }) {
   return (
     <button type="button" onClick={onClick} aria-label={label} title={label} aria-pressed={active} className="kn-hover"
-      style={{ width: 38, height: 38, borderRadius: 19, border: "none", background: active ? K.sunken : "transparent", color: K.textSoft, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
+      style={{ width: 38, height: 38, borderRadius: 8, border: "none", background: active ? K.sunken : "transparent", color: K.textSoft, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
       <Icon size={18} />
     </button>
   );
@@ -58,7 +59,7 @@ function NavCard({ doc, dir, onOpen }) {
   );
 }
 
-export default function ReaderScreen({ data, documentId, focusBlockId, startInEdit, isDesktop, backLabel, onBack, onOpenDocument }) {
+export default function ReaderScreen({ data, documentId, focusBlockId, startInEdit, isDesktop, backLabel, onBack, onOpenDocument, theme, onToggleTheme }) {
   const doc = data.getDocument(documentId);
   const [mode, setMode] = useState(startInEdit ? "edit" : "read");
   const [selectedId, setSelectedId] = useState(null);
@@ -172,11 +173,16 @@ export default function ReaderScreen({ data, documentId, focusBlockId, startInEd
   };
   const openDoc = (id) => { setTocSheet(false); onOpenDocument(id); };
 
+  // ⋮ menu — everything that used to live in the mobile bottom bar, grouped:
+  // document · navigation (índice, anterior/siguiente) · appearance.
   const menuActions = [
     { id: "save", label: docSaved ? "Quitar de guardados" : "Guardar documento", icon: docSaved ? BookmarkCheck : Bookmark, onSelect: () => data.toggleSaved({ type: "document", refId: doc.id }) },
     { id: "mode", label: editing ? "Pasar a lectura" : "Pasar a edición", icon: editing ? Eye : Pencil, onSelect: () => changeMode(editing ? "read" : "edit") },
-    { id: "toc", label: isDesktop ? (tocOpen ? "Ocultar índice" : "Mostrar índice") : "Abrir índice", icon: List, onSelect: () => (isDesktop ? setTocOpen(o => !o) : setTocSheet(true)) },
-  ];
+    { id: "toc", label: isDesktop ? (tocOpen ? "Ocultar índice" : "Mostrar índice") : "Índice del documento", icon: List, divider: true, onSelect: () => (isDesktop ? setTocOpen(o => !o) : setTocSheet(true)) },
+    !editing && prev && { id: "prev", label: "Documento anterior", sub: prev.title, icon: ChevronLeft, onSelect: () => onOpenDocument(prev.id) },
+    !editing && next && { id: "next", label: "Documento siguiente", sub: next.title, icon: ChevronRight, onSelect: () => onOpenDocument(next.id) },
+    { id: "theme", label: theme === "dark" ? "Tema claro" : "Tema oscuro", icon: theme === "dark" ? Sun : Moon, divider: true, onSelect: onToggleTheme },
+  ].filter(Boolean);
 
   const toc = <TableOfContents data={data} collection={col} currentDocId={doc.id} blocks={blocks} onOpenDocument={openDoc} onJump={jump} />;
 
@@ -236,11 +242,10 @@ export default function ReaderScreen({ data, documentId, focusBlockId, startInEd
   // Floating layer: the save-fragment toolbar (reading) and a hint that fades
   // after 10 s. Neither takes layout space away from the document.
   const hint = !editing && hintOn && !selected && (
-    <div style={{ position: "absolute", top: 12, left: 0, right: 0, display: "flex", justifyContent: "center", pointerEvents: "none", zIndex: 6, padding: "0 16px" }}>
-      <div role="status" className="kn-enter"
-        style={{ padding: "8px 14px", borderRadius: 20, background: K.text, color: K.bg, fontSize: 13, fontWeight: 500, textAlign: "center", boxShadow: K.shadowPop }}>
-        {isDesktop ? "Selecciona un párrafo para guardarlo como fragmento." : "Toca un párrafo para guardarlo como fragmento."}
-      </div>
+    <div role="status" className="kn-enter"
+      style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 6, pointerEvents: "none", display: "flex", alignItems: "center", justifyContent: "center", height: 26, padding: "0 12px",
+        background: K.accentSoft, borderBottom: `1px solid ${K.border}`, color: K.accent, fontSize: 12.5, fontWeight: 500, textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+      {isDesktop ? "Selecciona un párrafo para guardarlo como fragmento." : "Toca un párrafo para guardarlo como fragmento."}
     </div>
   );
   const article = (
@@ -277,35 +282,27 @@ export default function ReaderScreen({ data, documentId, focusBlockId, startInEd
 
   return (
     <div style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: 0, minWidth: 0 }}>
+      {/* Single compact top bar: back · title · (Listo while editing) · save · ⋮ */}
       <div style={{ display: "flex", alignItems: "center", gap: 2, height: 52, padding: "0 6px", background: K.surface, borderBottom: `1px solid ${K.border}`, flexShrink: 0 }}>
         <IconBtn icon={ChevronLeft} label={`Volver a ${backLabel}`} onClick={onBack} />
-        <span style={{ flex: 1, minWidth: 0, textAlign: "center", fontSize: 15, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{doc.title}</span>
+        <div style={{ flex: 1, minWidth: 0, padding: "0 4px", lineHeight: 1.2 }}>
+          <div style={{ fontSize: 14.5, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{doc.title || "Sin título"}</div>
+          {col && <div style={{ fontSize: 11.5, color: K.textMute, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{col.title}</div>}
+        </div>
+        {editing && (
+          <button type="button" onClick={() => changeMode("read")} className="kn-primary"
+            style={{ display: "inline-flex", alignItems: "center", gap: 5, height: 34, padding: "0 12px", marginRight: 4, borderRadius: 8, border: "none", background: K.accent, color: K.accentInk, fontSize: 13.5, fontWeight: 500, cursor: "pointer", flexShrink: 0 }}>
+            <Check size={16} /> Listo
+          </button>
+        )}
         <IconBtn icon={docSaved ? BookmarkCheck : Bookmark} label={docSaved ? "Quitar de guardados" : "Guardar documento"} active={docSaved} onClick={() => data.toggleSaved({ type: "document", refId: doc.id })} />
         <ActionMenu actions={menuActions} label="Acciones del documento" size={38} />
       </div>
       {article}
       {editing && toolbar}
-      <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 10px max(8px, env(safe-area-inset-bottom))", background: K.surface, borderTop: `1px solid ${K.border}`, flexShrink: 0 }}>
-        <button type="button" onClick={() => setTocSheet(true)} style={mobileBtn(false)}><List size={16} /> Índice</button>
-        {!editing && (
-          <>
-            <button type="button" disabled={!prev} onClick={() => prev && onOpenDocument(prev.id)} aria-label="Documento anterior" style={{ ...mobileBtn(false), flex: "0 0 48px", opacity: prev ? 1 : 0.35 }}><ChevronLeft size={18} /></button>
-            <button type="button" disabled={!next} onClick={() => next && onOpenDocument(next.id)} aria-label="Documento siguiente" style={{ ...mobileBtn(false), flex: "0 0 48px", opacity: next ? 1 : 0.35 }}><ChevronRight size={18} /></button>
-          </>
-        )}
-        <span style={{ flex: 1 }} />
-        {editing
-          ? <button type="button" onClick={() => changeMode("read")} style={mobileBtn(true)}><Check size={16} /> Listo</button>
-          : <button type="button" onClick={() => changeMode("edit")} style={mobileBtn(true)}><Pencil size={16} /> Editar</button>}
-      </div>
       <Dialog open={tocSheet} onClose={() => setTocSheet(false)} title="Índice" isDesktop={false}>
         <div style={{ margin: "0 -20px" }}>{toc}</div>
       </Dialog>
     </div>
   );
 }
-
-const mobileBtn = (primary) => ({
-  display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, height: 42, padding: "0 14px", borderRadius: 8, cursor: "pointer",
-  fontSize: 14, fontWeight: 600, border: primary ? "none" : `1px solid ${K.border}`, background: primary ? K.accent : "transparent", color: primary ? K.accentInk : K.text,
-});
