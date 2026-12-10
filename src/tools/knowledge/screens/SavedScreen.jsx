@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Bookmark, BookOpen, FileText, Quote, Layers, ExternalLink, BookmarkMinus } from "lucide-react";
 import { ScreenScroll, EmptyState } from "../components/common.jsx";
 import ActionMenu from "../components/ActionMenu.jsx";
-import { K, serif } from "../theme.js";
+import { K } from "../theme.js";
 import { formatRelative } from "../utils.js";
 
 const TABS = [
@@ -55,7 +55,7 @@ export default function SavedScreen({ data, isDesktop, onOpenCollection, onOpenD
   return (
     <ScreenScroll isDesktop={isDesktop} maxWidth={860}>
       <header style={{ marginBottom: 22 }}>
-        <h1 style={{ margin: 0, fontFamily: serif, fontSize: isDesktop ? 36 : 28, fontWeight: 700, letterSpacing: "-0.02em" }}>Guardados</h1>
+        <h1 style={{ margin: 0, fontSize: isDesktop ? 36 : 28, fontWeight: 600, letterSpacing: "-0.015em" }}>Guardados</h1>
         <p style={{ margin: "6px 0 0", fontSize: 14.5, color: K.textSoft }}>Lo que marcaste para volver a leer.</p>
       </header>
 
@@ -64,7 +64,7 @@ export default function SavedScreen({ data, isDesktop, onOpenCollection, onOpenD
           const on = tab === t.id;
           return (
             <button key={t.id} type="button" role="tab" aria-selected={on} onClick={() => setTab(t.id)}
-              style={{ flexShrink: 0, height: 36, padding: "0 14px", borderRadius: 18, cursor: "pointer", fontSize: 13.5, fontWeight: 600, border: `1px solid ${on ? K.text : K.border}`, background: on ? K.text : "transparent", color: on ? K.bg : K.textSoft }}>
+              style={{ flexShrink: 0, height: 36, padding: "0 14px", borderRadius: 18, cursor: "pointer", fontSize: 13.5, fontWeight: 500, border: `1px solid ${on ? K.accent : K.border}`, background: on ? K.accentSoft : "transparent", color: on ? K.accent : K.textSoft }}>
               {t.label} <span style={{ opacity: 0.6, marginLeft: 3 }}>{count(t.id)}</span>
             </button>
           );
@@ -83,18 +83,18 @@ export default function SavedScreen({ data, isDesktop, onOpenCollection, onOpenD
               { id: "remove", label: "Quitar de guardados", icon: BookmarkMinus, onSelect: () => data.toggleSaved({ type: i.type, refId: i.refId }) },
             ];
             return (
-              <li key={i.id} className="kn-row" style={{ display: "flex", alignItems: "flex-start", gap: 6, padding: "4px 6px 4px 4px", borderRadius: 14, border: `1px solid ${K.border}`, background: K.surface }}>
+              <li key={i.id} className="kn-row" style={{ display: "flex", alignItems: "flex-start", gap: 6, padding: "4px 6px 4px 4px", borderRadius: 12, border: `1px solid ${K.border}`, background: K.surface }}>
                 <button type="button" onClick={i.open}
                   style={{ flex: 1, minWidth: 0, display: "flex", gap: 14, padding: "12px 10px", border: "none", background: "none", textAlign: "left", cursor: "pointer" }}>
                   <span style={{ width: 36, height: 36, borderRadius: 10, background: K.accentSoft, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                    <Icon size={17} color={K.accent} />
+                    <Icon size={16} color={K.accent} />
                   </span>
                   <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ display: "block", fontSize: 11.5, fontWeight: 700, letterSpacing: "0.07em", textTransform: "uppercase", color: K.textMute }}>{meta.label} · {formatRelative(i.savedAt)}</span>
+                    <span style={{ display: "block", fontSize: 11.5, fontWeight: 600, letterSpacing: "0.07em", textTransform: "uppercase", color: K.textMute }}>{meta.label} · {formatRelative(i.savedAt)}</span>
                     {i.type === "fragment" ? (
-                      <span style={{ display: "block", margin: "6px 0 4px", paddingLeft: 12, borderLeft: `3px solid ${K.accent}`, fontFamily: serif, fontSize: 15.5, fontStyle: "italic", lineHeight: 1.55, color: K.text }}>{i.text}</span>
+                      <span style={{ display: "block", margin: "6px 0 4px", paddingLeft: 12, borderLeft: `3px solid ${K.accent}`, fontSize: 15, lineHeight: 1.55, color: K.text }}>{i.text}</span>
                     ) : (
-                      <span style={{ display: "block", marginTop: 3, fontFamily: serif, fontSize: 17, fontWeight: 700, color: K.text }}>{i.title}</span>
+                      <span style={{ display: "block", marginTop: 3, fontSize: 17, fontWeight: 600, color: K.text }}>{i.title}</span>
                     )}
                     <span style={{ display: "block", fontSize: 12.5, color: K.textMute, marginTop: 3 }}>
                       {i.type === "fragment" ? `En «${i.title}» · ` : ""}{i.context}

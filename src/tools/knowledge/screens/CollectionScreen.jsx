@@ -5,11 +5,11 @@
  */
 import { useState } from "react";
 import { BookOpen, Plus, Bookmark, BookmarkCheck, FileText, Check, FilePlus2, PlayCircle, Pencil } from "lucide-react";
-import { ScreenScroll, BackButton, ProgressBar, EmptyState, PrimaryAction, GhostAction, SectionTitle } from "../components/common.jsx";
+import { ScreenScroll, BackButton, ProgressBar, EmptyState, PrimaryAction, GhostAction, SectionTitle, Mono } from "../components/common.jsx";
 import CollectionCover from "../components/CollectionCover.jsx";
 import ActionMenu from "../components/ActionMenu.jsx";
 import NameDialog from "../components/NameDialog.jsx";
-import { K, serif } from "../theme.js";
+import { K } from "../theme.js";
 import { formatRelative, pct, plural, readMinutes } from "../utils.js";
 
 function DocRow({ doc, data, onOpen }) {
@@ -24,13 +24,13 @@ function DocRow({ doc, data, onOpen }) {
       <button type="button" onClick={onOpen}
         style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 14, padding: "12px 10px", border: "none", background: "none", textAlign: "left", cursor: "pointer" }}>
         <span style={{ width: 34, height: 34, borderRadius: 10, background: value >= 1 ? K.green : K.sunken, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-          {value >= 1 ? <Check size={17} color="#fff" strokeWidth={2.6} /> : <FileText size={17} color={K.textSoft} />}
+          {value >= 1 ? <Check size={16} color={K.accentInk} className="kn-bold" /> : <FileText size={16} color={K.textSoft} />}
         </span>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: "block", fontFamily: serif, fontSize: 16.5, fontWeight: 600, color: K.text }}>{doc.title}</span>
+          <span style={{ display: "block", fontSize: 16.5, fontWeight: 600, color: K.text }}>{doc.title}</span>
           <span style={{ display: "block", fontSize: 12.5, color: K.textMute, marginTop: 2 }}>
-            {readMinutes(doc.blocks)} min · {formatRelative(doc.updatedAt)}
-            {value > 0 && value < 1 ? ` · ${pct(value)} % leído` : ""}
+            <Mono>{readMinutes(doc.blocks)} min</Mono> · {formatRelative(doc.updatedAt)}
+            {value > 0 && value < 1 ? <>{" · "}<Mono>{pct(value)} %</Mono> leído</> : ""}
           </span>
         </span>
       </button>
@@ -72,10 +72,10 @@ export default function CollectionScreen({ data, collectionId, isDesktop, backLa
       <header style={{ display: "flex", gap: isDesktop ? 36 : 16, alignItems: isDesktop ? "flex-end" : "flex-start", margin: isDesktop ? "22px 0 38px" : "16px 0 26px" }}>
         <CollectionCover collection={collection} width={isDesktop ? 190 : 108} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: K.accent }}>{collection.category}</span>
-          <h1 style={{ margin: "6px 0 6px", fontFamily: serif, fontSize: isDesktop ? 38 : 24, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.1 }}>{collection.title}</h1>
-          {collection.subtitle && <div style={{ margin: "0 0 8px", fontFamily: serif, fontSize: isDesktop ? 18 : 15, fontStyle: "italic", color: K.textSoft }}>{collection.subtitle}</div>}
-          {collection.description && <p style={{ margin: "0 0 12px", fontFamily: serif, fontSize: isDesktop ? 16.5 : 14, lineHeight: 1.6, color: K.textSoft, maxWidth: 560 }}>{collection.description}</p>}
+          <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: K.accent }}>{collection.category}</span>
+          <h1 style={{ margin: "6px 0 6px", fontSize: isDesktop ? 38 : 24, fontWeight: 600, letterSpacing: "-0.015em", lineHeight: 1.1 }}>{collection.title}</h1>
+          {collection.subtitle && <div style={{ margin: "0 0 8px", fontSize: isDesktop ? 18 : 15, color: K.textSoft }}>{collection.subtitle}</div>}
+          {collection.description && <p style={{ margin: "0 0 12px", fontSize: isDesktop ? 16.5 : 14, lineHeight: 1.6, color: K.textSoft, maxWidth: 560 }}>{collection.description}</p>}
           <div style={{ fontSize: 13, color: K.textMute, marginBottom: 12 }}>
             {plural(chapters.length, "capítulo", "capítulos")} · {plural(prog.total, "documento", "documentos")}
             {prog.total > 0 && ` · ${prog.done}/${prog.total} leídos`}
@@ -102,7 +102,7 @@ export default function CollectionScreen({ data, collectionId, isDesktop, backLa
             return (
               <section key={ch.id} aria-label={ch.title}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10, paddingBottom: 8, borderBottom: `1px solid ${K.border}` }}>
-                  <span style={{ fontFamily: serif, fontSize: 14, fontWeight: 600, fontStyle: "italic", color: K.accent }}>Cap. {i + 1}</span>
+                  <Mono style={{ fontSize: 12.5, fontWeight: 500, color: K.textMute }}>CAP. {String(i + 1).padStart(2, "0")}</Mono>
                   <SectionTitle>{ch.title}</SectionTitle>
                   <span style={{ flex: 1 }} />
                   <button type="button" onClick={() => data.toggleSaved({ type: "chapter", refId: ch.id })} className="kn-hover"
@@ -120,7 +120,7 @@ export default function CollectionScreen({ data, collectionId, isDesktop, backLa
                 )}
                 <button type="button" onClick={() => setDialog({ kind: "document", chapterId: ch.id })} className="kn-hover"
                   style={{ marginTop: 6, display: "inline-flex", alignItems: "center", gap: 7, height: 38, padding: "0 12px", borderRadius: 10, border: "none", background: "transparent", color: K.textSoft, fontSize: 13.5, fontWeight: 600, cursor: "pointer" }}>
-                  <Plus size={15} /> Nuevo documento
+                  <Plus size={16} /> Nuevo documento
                 </button>
               </section>
             );

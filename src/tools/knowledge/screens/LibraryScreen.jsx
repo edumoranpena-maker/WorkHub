@@ -9,7 +9,7 @@ import { Search, X, Plus, Library, SearchX, Clock, ArrowDownAZ } from "lucide-re
 import { ScreenScroll, EmptyState, PrimaryAction } from "../components/common.jsx";
 import CollectionCard, { collectionActions } from "../components/CollectionCard.jsx";
 import ActionMenu from "../components/ActionMenu.jsx";
-import { K, serif, CATEGORIES } from "../theme.js";
+import { K, CATEGORIES } from "../theme.js";
 import { plural } from "../utils.js";
 
 const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -40,7 +40,7 @@ export default function LibraryScreen({ data, isDesktop, onOpenCollection, onOpe
     <ScreenScroll isDesktop={isDesktop}>
       <header style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 16, marginBottom: 22 }}>
         <div>
-          <h1 style={{ margin: 0, fontFamily: serif, fontSize: isDesktop ? 36 : 28, fontWeight: 700, letterSpacing: "-0.02em" }}>Biblioteca</h1>
+          <h1 style={{ margin: 0, fontSize: isDesktop ? 30 : 26, fontWeight: 600, letterSpacing: "-0.015em" }}>Biblioteca</h1>
           <p style={{ margin: "6px 0 0", fontSize: 14.5, color: K.textSoft }}>{plural(data.collections.length, "colección", "colecciones")}</p>
         </div>
         <PrimaryAction icon={Plus} onClick={onCreateCollection}>{isDesktop ? "Crear colección" : "Crear"}</PrimaryAction>
@@ -48,7 +48,7 @@ export default function LibraryScreen({ data, isDesktop, onOpenCollection, onOpe
 
       <div style={{ display: "flex", flexDirection: isDesktop ? "row" : "column", gap: 12, alignItems: isDesktop ? "center" : "stretch", marginBottom: 14 }}>
         <div style={{ position: "relative", flex: 1, maxWidth: isDesktop ? 420 : "none" }}>
-          <Search size={17} color={K.textMute} style={{ position: "absolute", left: 13, top: 13 }} />
+          <Search size={16} color={K.textMute} style={{ position: "absolute", left: 13, top: 13 }} />
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar colecciones…" aria-label="Buscar colecciones"
             style={{ width: "100%", boxSizing: "border-box", height: 43, borderRadius: 12, border: `1.5px solid ${K.border}`, background: K.surface, padding: "0 38px 0 38px", fontSize: 15, outline: "none", fontFamily: "inherit" }} />
           {query && (
@@ -64,7 +64,7 @@ export default function LibraryScreen({ data, isDesktop, onOpenCollection, onOpe
               const on = category === c;
               return (
                 <button key={c} type="button" onClick={() => setCategory(c)} aria-pressed={on}
-                  style={{ flexShrink: 0, height: 36, padding: "0 14px", borderRadius: 18, cursor: "pointer", fontSize: 13.5, fontWeight: 600, border: `1px solid ${on ? K.text : K.border}`, background: on ? K.text : "transparent", color: on ? K.bg : K.textSoft }}>
+                  style={{ flexShrink: 0, height: 36, padding: "0 14px", borderRadius: 18, cursor: "pointer", fontSize: 13.5, fontWeight: 500, border: `1px solid ${on ? K.accent : K.border}`, background: on ? K.accentSoft : "transparent", color: on ? K.accent : K.textSoft }}>
                   {c}
                 </button>
               );
@@ -86,7 +86,7 @@ export default function LibraryScreen({ data, isDesktop, onOpenCollection, onOpe
           {!filtering && (
             <button type="button" onClick={onCreateCollection} aria-label="Crear colección"
               style={{ alignSelf: "start", width: "100%", aspectRatio: "5 / 7", borderRadius: "3px 8px 8px 3px", border: `2px dashed ${K.borderStrong}`, background: "transparent", color: K.textSoft, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, fontSize: 13.5, fontWeight: 600 }}>
-              <Library size={22} strokeWidth={1.6} />
+              <Library size={20} />
               Nueva colección
             </button>
           )}

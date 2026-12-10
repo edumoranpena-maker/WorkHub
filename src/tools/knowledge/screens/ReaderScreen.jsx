@@ -12,21 +12,21 @@
  */
 import { useState, useRef, useEffect, useCallback } from "react";
 import { List, Eye, Pencil, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Check, FileText } from "lucide-react";
-import { BackButton, EmptyState } from "../components/common.jsx";
+import { BackButton, EmptyState, Mono } from "../components/common.jsx";
 import ActionMenu from "../components/ActionMenu.jsx";
 import Dialog from "../components/Dialog.jsx";
 import BlockView from "../reader/BlockView.jsx";
 import ReaderToolbar from "../reader/ReaderToolbar.jsx";
 import TableOfContents from "../reader/TableOfContents.jsx";
 import { newBlock, cloneBlock, SAVEABLE_TYPES } from "../reader/blockFactory.js";
-import { K, serif } from "../theme.js";
+import { K } from "../theme.js";
 import { blockText, formatRelative, readMinutes } from "../utils.js";
 
 function IconBtn({ icon: Icon, label, onClick, active }) {
   return (
     <button type="button" onClick={onClick} aria-label={label} title={label} aria-pressed={active} className="kn-hover"
       style={{ width: 38, height: 38, borderRadius: 19, border: "none", background: active ? K.sunken : "transparent", color: K.textSoft, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
-      <Icon size={19} />
+      <Icon size={18} />
     </button>
   );
 }
@@ -36,23 +36,23 @@ function Segmented({ mode, onChange }) {
     const on = mode === id;
     return (
       <button key={id} type="button" onClick={() => onChange(id)} aria-pressed={on}
-        style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 32, padding: "0 13px", borderRadius: 8, border: "none", cursor: "pointer", fontSize: 13.5, fontWeight: 600, background: on ? K.surface : "transparent", color: on ? K.text : K.textSoft, boxShadow: on ? "0 1px 3px rgba(40,30,15,.15)" : "none" }}>
-        <Icon size={15} />{label}
+        style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 32, padding: "0 13px", borderRadius: 8, border: "none", cursor: "pointer", fontSize: 13.5, fontWeight: 600, background: on ? K.surface : "transparent", color: on ? K.text : K.textSoft, boxShadow: on ? K.shadow : "none" }}>
+        <Icon size={16} />{label}
       </button>
     );
   };
-  return <div role="group" aria-label="Modo" style={{ display: "inline-flex", padding: 3, borderRadius: 11, background: K.sunken }}>{opt("read", "Lectura", Eye)}{opt("edit", "Edición", Pencil)}</div>;
+  return <div role="group" aria-label="Modo" style={{ display: "inline-flex", padding: 3, borderRadius: 8, background: K.sunken }}>{opt("read", "Lectura", Eye)}{opt("edit", "Edición", Pencil)}</div>;
 }
 
 function NavCard({ doc, dir, onOpen }) {
   const Icon = dir < 0 ? ChevronLeft : ChevronRight;
   return (
     <button type="button" onClick={onOpen} className="kn-row"
-      style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10, padding: "14px 16px", borderRadius: 14, border: `1px solid ${K.border}`, background: K.surface, cursor: "pointer", textAlign: dir < 0 ? "left" : "right", flexDirection: dir < 0 ? "row" : "row-reverse" }}>
+      style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10, padding: "14px 16px", borderRadius: 12, border: `1px solid ${K.border}`, background: K.surface, cursor: "pointer", textAlign: dir < 0 ? "left" : "right", flexDirection: dir < 0 ? "row" : "row-reverse" }}>
       <Icon size={18} color={K.textMute} style={{ flexShrink: 0 }} />
       <span style={{ minWidth: 0, flex: 1 }}>
-        <span style={{ display: "block", fontSize: 11.5, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: K.textMute }}>{dir < 0 ? "Anterior" : "Siguiente"}</span>
-        <span style={{ display: "block", fontFamily: serif, fontSize: 16, fontWeight: 700, color: K.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{doc.title}</span>
+        <span style={{ display: "block", fontSize: 11.5, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: K.textMute }}>{dir < 0 ? "Anterior" : "Siguiente"}</span>
+        <span style={{ display: "block", fontSize: 16, fontWeight: 600, color: K.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{doc.title}</span>
       </span>
     </button>
   );
@@ -196,15 +196,15 @@ export default function ReaderScreen({ data, documentId, focusBlockId, startInEd
         onClick={(e) => { if (!e.target.closest("[data-block]")) setSelectedId(null); }}
         style={{ maxWidth: 720, margin: "0 auto", padding: isDesktop ? "46px 40px 120px" : "26px 20px 48px" }}>
         <header style={{ marginBottom: isDesktop ? 30 : 22 }}>
-          <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: K.accent }}>{chapter?.title}</div>
+          <div style={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: K.accent }}>{chapter?.title}</div>
           {editing ? (
             <input value={doc.title} onChange={(e) => { dirtyRef.current = true; data.updateDocument(doc.id, { title: e.target.value }); }} aria-label="Título del documento" placeholder="Título del documento"
-              style={{ display: "block", width: "100%", boxSizing: "border-box", margin: "8px 0 10px", padding: 0, border: "none", outline: "none", background: "transparent", fontFamily: serif, fontSize: isDesktop ? 40 : 30, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.12 }} />
+              style={{ display: "block", width: "100%", boxSizing: "border-box", margin: "8px 0 10px", padding: 0, border: "none", outline: "none", background: "transparent", fontSize: isDesktop ? 40 : 30, fontWeight: 600, letterSpacing: "-0.015em", lineHeight: 1.12 }} />
           ) : (
-            <h1 style={{ margin: "8px 0 10px", fontFamily: serif, fontSize: isDesktop ? 40 : 30, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.12 }}>{doc.title}</h1>
+            <h1 style={{ margin: "8px 0 10px", fontSize: isDesktop ? 40 : 30, fontWeight: 600, letterSpacing: "-0.015em", lineHeight: 1.12 }}>{doc.title}</h1>
           )}
           <div style={{ fontSize: 13, color: K.textMute }}>
-            {readMinutes(blocks)} min de lectura · actualizado {formatRelative(doc.updatedAt)}
+            <Mono>{readMinutes(blocks)} min</Mono> de lectura · actualizado {formatRelative(doc.updatedAt)}
             {editing && " · los cambios solo se conservan mientras Knowledge está abierto"}
           </div>
         </header>
@@ -238,7 +238,7 @@ export default function ReaderScreen({ data, documentId, focusBlockId, startInEd
   const hint = !editing && hintOn && !selected && (
     <div style={{ position: "absolute", top: 12, left: 0, right: 0, display: "flex", justifyContent: "center", pointerEvents: "none", zIndex: 6, padding: "0 16px" }}>
       <div role="status" className="kn-enter"
-        style={{ padding: "8px 14px", borderRadius: 20, background: "rgba(32,27,20,.88)", color: "#fff8f2", fontSize: 13, fontWeight: 500, textAlign: "center", boxShadow: "0 6px 20px -6px rgba(0,0,0,.4)" }}>
+        style={{ padding: "8px 14px", borderRadius: 20, background: K.text, color: K.bg, fontSize: 13, fontWeight: 500, textAlign: "center", boxShadow: K.shadowPop }}>
         {isDesktop ? "Selecciona un párrafo para guardarlo como fragmento." : "Toca un párrafo para guardarlo como fragmento."}
       </div>
     </div>
@@ -279,14 +279,14 @@ export default function ReaderScreen({ data, documentId, focusBlockId, startInEd
     <div style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: 0, minWidth: 0 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 2, height: 52, padding: "0 6px", background: K.surface, borderBottom: `1px solid ${K.border}`, flexShrink: 0 }}>
         <IconBtn icon={ChevronLeft} label={`Volver a ${backLabel}`} onClick={onBack} />
-        <span style={{ flex: 1, minWidth: 0, textAlign: "center", fontFamily: serif, fontSize: 15, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{doc.title}</span>
+        <span style={{ flex: 1, minWidth: 0, textAlign: "center", fontSize: 15, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{doc.title}</span>
         <IconBtn icon={docSaved ? BookmarkCheck : Bookmark} label={docSaved ? "Quitar de guardados" : "Guardar documento"} active={docSaved} onClick={() => data.toggleSaved({ type: "document", refId: doc.id })} />
         <ActionMenu actions={menuActions} label="Acciones del documento" size={38} />
       </div>
       {article}
       {editing && toolbar}
       <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "6px 10px max(8px, env(safe-area-inset-bottom))", background: K.surface, borderTop: `1px solid ${K.border}`, flexShrink: 0 }}>
-        <button type="button" onClick={() => setTocSheet(true)} style={mobileBtn(false)}><List size={17} /> Índice</button>
+        <button type="button" onClick={() => setTocSheet(true)} style={mobileBtn(false)}><List size={16} /> Índice</button>
         {!editing && (
           <>
             <button type="button" disabled={!prev} onClick={() => prev && onOpenDocument(prev.id)} aria-label="Documento anterior" style={{ ...mobileBtn(false), flex: "0 0 48px", opacity: prev ? 1 : 0.35 }}><ChevronLeft size={18} /></button>
@@ -295,7 +295,7 @@ export default function ReaderScreen({ data, documentId, focusBlockId, startInEd
         )}
         <span style={{ flex: 1 }} />
         {editing
-          ? <button type="button" onClick={() => changeMode("read")} style={mobileBtn(true)}><Check size={17} /> Listo</button>
+          ? <button type="button" onClick={() => changeMode("read")} style={mobileBtn(true)}><Check size={16} /> Listo</button>
           : <button type="button" onClick={() => changeMode("edit")} style={mobileBtn(true)}><Pencil size={16} /> Editar</button>}
       </div>
       <Dialog open={tocSheet} onClose={() => setTocSheet(false)} title="Índice" isDesktop={false}>
@@ -306,6 +306,6 @@ export default function ReaderScreen({ data, documentId, focusBlockId, startInEd
 }
 
 const mobileBtn = (primary) => ({
-  display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, height: 42, padding: "0 14px", borderRadius: 11, cursor: "pointer",
-  fontSize: 14, fontWeight: 700, border: primary ? "none" : `1px solid ${K.border}`, background: primary ? K.accent : "transparent", color: primary ? K.accentInk : K.text,
+  display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, height: 42, padding: "0 14px", borderRadius: 8, cursor: "pointer",
+  fontSize: 14, fontWeight: 600, border: primary ? "none" : `1px solid ${K.border}`, background: primary ? K.accent : "transparent", color: primary ? K.accentInk : K.text,
 });

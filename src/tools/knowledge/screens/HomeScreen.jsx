@@ -7,11 +7,12 @@
  * stacked list (composition adapted, not just shrunk).
  */
 import { ArrowRight, BookOpen, Pencil, Bookmark, FilePlus2, Library } from "lucide-react";
-import { ScreenScroll, SectionTitle, ProgressBar, EmptyState, GhostAction } from "../components/common.jsx";
+import { ScreenScroll, SectionTitle, ProgressBar, EmptyState, GhostAction, Mono } from "../components/common.jsx";
+import ThemeToggle from "../components/ThemeToggle.jsx";
 import CollectionCover from "../components/CollectionCover.jsx";
 import CollectionCard, { collectionActions } from "../components/CollectionCard.jsx";
 import ActionMenu from "../components/ActionMenu.jsx";
-import { K, serif } from "../theme.js";
+import { K } from "../theme.js";
 import { greeting, formatRelative, pct, plural, readMinutes } from "../utils.js";
 
 const ACTIVITY_META = {
@@ -28,14 +29,14 @@ function ContinueCard({ doc, data, onOpen }) {
   const left = Math.max(1, Math.round(readMinutes(doc.blocks) * (1 - value)));
   return (
     <button type="button" onClick={onOpen} className="kn-card kn-row"
-      style={{ display: "flex", gap: 14, alignItems: "stretch", padding: 12, textAlign: "left", cursor: "pointer", borderRadius: 14, border: `1px solid ${K.border}`, background: K.surface, minWidth: 0, width: "100%" }}>
+      style={{ display: "flex", gap: 14, alignItems: "stretch", padding: 12, textAlign: "left", cursor: "pointer", borderRadius: 12, border: `1px solid ${K.border}`, background: K.surface, minWidth: 0, width: "100%" }}>
       <CollectionCover collection={col} width={68} showText={false} />
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 3 }}>
-        <span style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: K.textMute, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{col?.title}</span>
-        <span style={{ fontFamily: serif, fontSize: 17, fontWeight: 700, lineHeight: 1.25, color: K.text }}>{doc.title}</span>
+        <span style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: K.textMute, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{col?.title}</span>
+        <span style={{ fontSize: 17, fontWeight: 600, lineHeight: 1.25, color: K.text }}>{doc.title}</span>
         <span style={{ fontSize: 12.5, color: K.textSoft, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{chapter?.title}</span>
         <div style={{ marginTop: 8 }}><ProgressBar value={value} /></div>
-        <span style={{ fontSize: 12, color: K.textMute }}>{pct(value)} % · quedan ~{left} min</span>
+        <span style={{ fontSize: 12, color: K.textMute }}><Mono>{pct(value)} %</Mono> · quedan <Mono>~{left} min</Mono></span>
       </div>
     </button>
   );
@@ -50,10 +51,10 @@ function RecentRow({ collection, data, actions, onOpen }) {
         style={{ display: "flex", alignItems: "center", gap: 14, flex: 1, minWidth: 0, padding: 0, border: "none", background: "none", textAlign: "left", cursor: "pointer" }}>
         <CollectionCover collection={collection} width={44} showText={false} />
         <div style={{ minWidth: 0 }}>
-          <div style={{ fontFamily: serif, fontSize: 16, fontWeight: 700, color: K.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{collection.title}</div>
+          <div style={{ fontSize: 16, fontWeight: 600, color: K.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{collection.title}</div>
           <div style={{ fontSize: 12.5, color: K.textMute, marginTop: 2 }}>
             {chapterCount ? plural(chapterCount, "capítulo", "capítulos") : "Sin capítulos"} · {formatRelative(collection.updatedAt)}
-            {prog.total > 0 && prog.value > 0 ? ` · ${pct(prog.value)} %` : ""}
+            {prog.total > 0 && prog.value > 0 ? <>{" · "}<Mono>{pct(prog.value)} %</Mono></> : ""}
           </div>
         </div>
       </button>
@@ -62,7 +63,7 @@ function RecentRow({ collection, data, actions, onOpen }) {
   );
 }
 
-export default function HomeScreen({ data, isDesktop, onOpenCollection, onOpenDocument, onEditCollection, onGoLibrary, onCreateCollection }) {
+export default function HomeScreen({ data, isDesktop, onOpenCollection, onOpenDocument, onEditCollection, onGoLibrary, onCreateCollection, theme, onToggleTheme }) {
   const featured = data.collections.filter(c => c.featured);
   const recent = [...data.collections].sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)).slice(0, 4);
   const nav = { onOpenCollection, onOpenDocument, onEditCollection };
@@ -78,11 +79,11 @@ export default function HomeScreen({ data, isDesktop, onOpenCollection, onOpenDo
     <ScreenScroll isDesktop={isDesktop}>
       <header style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 16, marginBottom: isDesktop ? 38 : 26 }}>
         <div>
-          <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: K.accent }}>Tu biblioteca</span>
-          <h1 style={{ margin: "6px 0 6px", fontFamily: serif, fontSize: isDesktop ? 40 : 30, fontWeight: 700, letterSpacing: "-0.02em", lineHeight: 1.1 }}>{greeting()}.</h1>
+          <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: K.accent }}>Tu biblioteca</span>
+          <h1 style={{ margin: "6px 0 6px", fontSize: isDesktop ? 34 : 27, fontWeight: 600, letterSpacing: "-0.015em", lineHeight: 1.1 }}>{greeting()}.</h1>
           <p style={{ margin: 0, fontSize: isDesktop ? 16 : 14.5, color: K.textSoft, lineHeight: 1.5 }}>Retoma una lectura o explora tus colecciones.</p>
         </div>
-        {isDesktop && <GhostAction icon={Library} onClick={onGoLibrary}>Explorar biblioteca</GhostAction>}
+        {isDesktop ? <GhostAction icon={Library} onClick={onGoLibrary}>Explorar biblioteca</GhostAction> : <ThemeToggle theme={theme} onToggle={onToggleTheme} />}
       </header>
 
       <div style={{ display: "grid", gridTemplateColumns: isDesktop ? "minmax(0,1fr) 290px" : "minmax(0,1fr)", gap: isDesktop ? 52 : 34, alignItems: "start" }}>
@@ -101,7 +102,7 @@ export default function HomeScreen({ data, isDesktop, onOpenCollection, onOpenDo
           </section>
 
           <section>
-            <SectionTitle action={!isDesktop && <button type="button" onClick={onGoLibrary} style={{ display: "inline-flex", alignItems: "center", gap: 4, background: "none", border: "none", color: K.accent, fontSize: 13.5, fontWeight: 700, cursor: "pointer" }}>Ver todas <ArrowRight size={14} /></button>}>
+            <SectionTitle action={!isDesktop && <button type="button" onClick={onGoLibrary} style={{ display: "inline-flex", alignItems: "center", gap: 4, background: "none", border: "none", color: K.accent, fontSize: 13.5, fontWeight: 600, cursor: "pointer" }}>Ver todas <ArrowRight size={14} /></button>}>
               Colecciones destacadas
             </SectionTitle>
             {featured.length ? (
@@ -142,11 +143,11 @@ export default function HomeScreen({ data, isDesktop, onOpenCollection, onOpenDo
                 const Icon = meta.icon;
                 return (
                   <li key={a.id} style={{ display: "flex", gap: 12 }}>
-                    <span style={{ width: 28, height: 28, borderRadius: 14, background: K.sunken, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                    <span style={{ width: 28, height: 28, borderRadius: 12, background: K.sunken, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
                       <Icon size={14} color={K.textSoft} />
                     </span>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 13.5, lineHeight: 1.4, color: K.text }}>{meta.verb} <strong style={{ fontFamily: serif, fontWeight: 700 }}>«{a.title}»</strong></div>
+                      <div style={{ fontSize: 13.5, lineHeight: 1.4, color: K.text }}>{meta.verb} <strong style={{ fontWeight: 600 }}>«{a.title}»</strong></div>
                       <div style={{ fontSize: 12, color: K.textMute, marginTop: 2 }}>{formatRelative(a.at)}</div>
                     </div>
                   </li>
