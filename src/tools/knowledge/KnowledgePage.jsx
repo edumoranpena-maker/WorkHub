@@ -19,7 +19,7 @@
  *
  * Data: useKnowledgeData (mock, in memory). No Supabase/Gemini/storage yet.
  */
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { K, KNOWLEDGE_CSS, ensureKnowledgeFonts } from "./theme.js";
 import { useKnowledgeData } from "./useKnowledgeData.js";
 import { Sidebar, BottomNav, NAV_ITEMS } from "./components/KnowledgeNav.jsx";
@@ -53,6 +53,18 @@ export default function KnowledgePage({ isDesktop: isDesktopProp }) {
   const [stacks, setStacks] = useState(EMPTY_STACKS);
   const [collapsed, setCollapsed] = useState(false);
   const [collectionDialog, setCollectionDialog] = useState(null); // { mode: 'create' } | { mode: 'edit', collectionId }
+
+  // Theme: follows the system until the user flips it; kept in memory only (no storage layer yet).
+  const [theme, setTheme] = useState(() => (typeof window !== "undefined" && window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  const themeChosen = useRef(false);
+  useEffect(() => {
+    const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
+    if (!mq) return;
+    const onChange = (e) => { if (!themeChosen.current) setTheme(e.matches ? "dark" : "light"); };
+    mq.addEventListener?.("change", onChange);
+    return () => mq.removeEventListener?.("change", onChange);
+  }, []);
+  const toggleTheme = useCallback(() => { themeChosen.current = true; setTheme(t => (t === "dark" ? "light" : "dark")); }, []);
 
   useEffect(() => { ensureKnowledgeFonts(); }, []);
 
@@ -93,7 +105,7 @@ export default function KnowledgePage({ isDesktop: isDesktopProp }) {
   const prevView = stack[stack.length - 2];
   const backLabel = prevView?.name === "collection" ? (data.getCollection(prevView.collectionId)?.title ?? sectionLabel) : sectionLabel;
 
-  const common = { data, isDesktop, onOpenCollection: openCollection, onOpenDocument: openDocument, onCreateCollection: () => setCollectionDialog({ mode: "create" }), onEditCollection: (collectionId) => setCollectionDialog({ mode: "edit", collectionId }) };
+  const common = { data, isDesktop, theme, onToggleTheme: toggleTheme, onOpenCollection: openCollection, onOpenDocument: openDocument, onCreateCollection: () => setCollectionDialog({ mode: "create" }), onEditCollection: (collectionId) => setCollectionDialog({ mode: "edit", collectionId }) };
   const roots = {
     home: <HomeScreen {...common} onGoLibrary={() => selectSection("library")} />,
     library: <LibraryScreen {...common} />,
@@ -110,11 +122,11 @@ export default function KnowledgePage({ isDesktop: isDesktopProp }) {
   }
 
   return (
-    <div className="kn-root" style={{ position: "relative", display: "flex", flexDirection: isDesktop ? "row" : "column", height: "100%", minHeight: 0, background: K.bg, overflow: "hidden" }}>
+    <div className="kn-root" data-kn-theme={theme} style={{ position: "relative", display: "flex", flexDirection: isDesktop ? "row" : "column", height: "100%", minHeight: 0, background: K.bg, overflow: "hidden" }}>
       <style>{KNOWLEDGE_CSS}</style>
 
       {isDesktop && (
-        <Sidebar active={section} onSelect={selectSection} collapsed={collapsed} onToggle={() => setCollapsed(c => !c)} locked={inReader} />
+        <Sidebar active={section} onSelect={selectSection} collapsed={collapsed} onToggle={() => setCollapsed(c => !c)} locked={inReader} theme={theme} onToggleTheme={toggleTheme} />
       )}
 
       <main style={{ position: "relative", flex: 1, minWidth: 0, minHeight: 0 }}>
