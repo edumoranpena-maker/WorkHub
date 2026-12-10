@@ -17,12 +17,12 @@ function TBtn({ icon: Icon, label, onClick, disabled, active, danger, title }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-pressed={active} title={title ?? label} className={disabled || active ? undefined : "kn-hover"}
       style={{
-        display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0, height: 36, padding: "0 11px", borderRadius: 9,
+        display: "inline-flex", alignItems: "center", gap: 6, flexShrink: 0, height: 36, padding: "0 11px", borderRadius: 8,
         border: `1px solid ${active ? K.accent : "transparent"}`, background: active ? K.accentSoft : "transparent",
-        color: disabled ? K.borderStrong : danger ? "#b3261e" : active ? K.accent : K.textSoft,
+        color: disabled ? K.borderStrong : danger ? K.danger : active ? K.accent : K.textSoft,
         fontSize: 13.5, fontWeight: 600, cursor: disabled ? "default" : "pointer", whiteSpace: "nowrap",
       }}>
-      {Icon && <Icon size={16} strokeWidth={1.9} />}{label}
+      {Icon && <Icon size={16} />}{label}
     </button>
   );
 }
@@ -75,7 +75,7 @@ export default function ReaderToolbar({
 
   const floatStyle = floating ? {
     position: "absolute", bottom: 14, left: "50%", transform: "translateX(-50%)", zIndex: 6, maxWidth: "calc(100% - 24px)",
-    borderRadius: 14, border: `1px solid ${K.borderStrong}`, boxShadow: "0 10px 30px -8px rgba(40,30,15,.4)", padding: "4px 6px",
+    borderRadius: 12, border: `1px solid ${K.borderStrong}`, boxShadow: K.shadowPop, padding: "4px 6px",
   } : null;
   return (
     <div role="toolbar" aria-label="Herramientas del documento" className="no-scrollbar"

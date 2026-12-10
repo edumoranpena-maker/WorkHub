@@ -5,8 +5,8 @@
  *  2. "En esta página": the current document's headings (jump to block).
  */
 import { Check } from "lucide-react";
-import { ProgressBar } from "../components/common.jsx";
-import { K, serif } from "../theme.js";
+import { ProgressBar, Mono } from "../components/common.jsx";
+import { K } from "../theme.js";
 import { pct } from "../utils.js";
 
 export default function TableOfContents({ data, collection, currentDocId, blocks, onOpenDocument, onJump }) {
@@ -16,35 +16,35 @@ export default function TableOfContents({ data, collection, currentDocId, blocks
 
   return (
     <nav aria-label="Índice del documento" style={{ padding: "22px 18px 28px" }}>
-      <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: K.textMute }}>Índice</div>
-      <div style={{ margin: "8px 0 4px", fontFamily: serif, fontSize: 19, fontWeight: 700, lineHeight: 1.25 }}>{collection.title}</div>
+      <div style={{ fontSize: 11.5, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: K.textMute }}>Índice</div>
+      <div style={{ margin: "8px 0 4px", fontSize: 19, fontWeight: 600, lineHeight: 1.25 }}>{collection.title}</div>
       {prog.total > 0 && (
         <div style={{ marginBottom: 18 }}>
           <ProgressBar value={prog.value} />
-          <div style={{ marginTop: 5, fontSize: 12, color: K.textMute }}>{pct(prog.value)} % completado</div>
+          <div style={{ marginTop: 5, fontSize: 12, color: K.textMute }}><Mono>{pct(prog.value)} %</Mono> completado</div>
         </div>
       )}
 
       {chapters.map((ch, i) => (
         <div key={ch.id} style={{ marginTop: 14 }}>
-          <div style={{ fontSize: 12.5, fontWeight: 700, color: K.textSoft, margin: "0 0 4px 8px" }}>
-            <span style={{ fontFamily: serif, fontStyle: "italic", color: K.accent, marginRight: 6 }}>{i + 1}.</span>{ch.title}
+          <div style={{ fontSize: 12.5, fontWeight: 600, color: K.textSoft, margin: "0 0 4px 8px" }}>
+            <Mono style={{ color: K.textMute, marginRight: 8, fontSize: 12, fontWeight: 400 }}>{String(i + 1).padStart(2, "0")}</Mono>{ch.title}
           </div>
           {data.getChapterDocuments(ch.id).map(d => {
             const on = d.id === currentDocId;
             const done = data.getProgress(d.id) >= 1;
             return (
               <button key={d.id} type="button" onClick={() => onOpenDocument(d.id)} aria-current={on ? "page" : undefined} className={on ? undefined : "kn-hover"}
-                style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", minHeight: 38, padding: "6px 8px", borderRadius: 9, border: "none", cursor: "pointer", textAlign: "left", background: on ? K.accentSoft : "transparent", color: on ? K.accent : K.text, fontSize: 14, fontWeight: on ? 700 : 500 }}>
+                style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", minHeight: 38, padding: "6px 8px", borderRadius: 8, border: "none", cursor: "pointer", textAlign: "left", background: on ? K.accentSoft : "transparent", color: on ? K.accent : K.text, fontSize: 14, fontWeight: 500 }}>
                 <span style={{ flex: 1, minWidth: 0 }}>{d.title}</span>
-                {done && <Check size={14} color={K.green} strokeWidth={2.6} aria-label="Leído" />}
+                {done && <Check size={14} color={K.green} aria-label="Leído" className="kn-bold" />}
               </button>
             );
           })}
         </div>
       ))}
 
-      <div style={{ margin: "22px 0 8px", paddingTop: 18, borderTop: `1px solid ${K.border}`, fontSize: 11.5, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: K.textMute }}>En esta página</div>
+      <div style={{ margin: "22px 0 8px", paddingTop: 18, borderTop: `1px solid ${K.border}`, fontSize: 11.5, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: K.textMute }}>En esta página</div>
       {headings.length ? headings.map(h => (
         <button key={h.id} type="button" onClick={() => onJump(h.id)} className="kn-hover"
           style={{ display: "block", width: "100%", textAlign: "left", padding: `6px 8px 6px ${h.level === 3 ? 22 : 8}px`, borderRadius: 8, border: "none", background: "transparent", cursor: "pointer", fontSize: 13.5, color: K.textSoft, lineHeight: 1.4 }}>
