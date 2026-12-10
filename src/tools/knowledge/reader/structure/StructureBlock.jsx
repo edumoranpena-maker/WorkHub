@@ -9,7 +9,7 @@
  * It is a block inside the document, not a separate document.
  */
 import { useState } from "react";
-import { K, serif, sans } from "../../theme.js";
+import { K, sans } from "../../theme.js";
 import AutoText from "../AutoText.jsx";
 import StructureViewer from "./StructureViewer.jsx";
 import StructureEditor from "./StructureEditor.jsx";
@@ -20,7 +20,7 @@ import { newStructure } from "./structureModel.js";
 function Chooser({ onPick }) {
   return (
     <div data-structure-chooser>
-      <div style={{ fontFamily: serif, fontSize: 18, fontWeight: 700, marginBottom: 4 }}>¿Qué tipo de estructura quieres crear?</div>
+      <div style={{ fontSize: 18, fontWeight: 600, marginBottom: 4 }}>¿Qué tipo de estructura quieres crear?</div>
       <div style={{ fontFamily: sans, fontSize: 13.5, color: K.textSoft, marginBottom: 12 }}>Podrás editar todo después.</div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 10 }}>
         {KIND_ORDER.map(k => {
@@ -28,11 +28,11 @@ function Chooser({ onPick }) {
           const Icon = info.icon;
           return (
             <button key={k} type="button" onClick={(e) => { e.stopPropagation(); onPick(k); }} className="kn-row" data-kind={k}
-              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 6, padding: 14, textAlign: "left", borderRadius: 14, border: `1px solid ${K.border}`, background: K.surface, cursor: "pointer" }}>
-              <span style={{ width: 38, height: 38, borderRadius: 11, background: K.accentSoft, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <Icon size={19} color={K.accent} />
+              style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 6, padding: 14, textAlign: "left", borderRadius: 12, border: `1px solid ${K.border}`, background: K.surface, cursor: "pointer" }}>
+              <span style={{ width: 38, height: 38, borderRadius: 8, background: K.accentSoft, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <Icon size={18} color={K.accent} />
               </span>
-              <span style={{ fontFamily: serif, fontSize: 16.5, fontWeight: 700, color: K.text }}>{info.label}</span>
+              <span style={{ fontSize: 16.5, fontWeight: 600, color: K.text }}>{info.label}</span>
               <span style={{ fontFamily: sans, fontSize: 13, lineHeight: 1.45, color: K.textSoft }}>{info.description}</span>
             </button>
           );
@@ -47,11 +47,11 @@ function NodeDetail({ node, labels, onClose }) {
   return (
     <div data-node-detail style={{ marginTop: 10, padding: "12px 14px", borderRadius: 12, background: t.soft, borderLeft: `4px solid ${t.color}` }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <span style={{ fontFamily: sans, fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: t.color }}>{labels[node.type]}</span>
+        <span style={{ fontFamily: sans, fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: t.color }}>{labels[node.type]}</span>
         <button type="button" onClick={onClose} style={{ border: "none", background: "none", color: K.textMute, fontSize: 12.5, fontWeight: 600, cursor: "pointer" }}>Cerrar</button>
       </div>
-      <div style={{ fontFamily: serif, fontSize: 17, fontWeight: 700, margin: "3px 0" }}>{node.title || "Sin título"}</div>
-      {node.description && <p style={{ margin: "4px 0 0", fontFamily: serif, fontSize: 15.5, lineHeight: 1.6, color: K.text }}>{node.description}</p>}
+      <div style={{ fontSize: 17, fontWeight: 600, margin: "3px 0" }}>{node.title || "Sin título"}</div>
+      {node.description && <p style={{ margin: "4px 0 0", fontSize: 15.5, lineHeight: 1.6, color: K.text }}>{node.description}</p>}
       {node.action && <p style={{ margin: "6px 0 0", fontFamily: sans, fontSize: 14, color: K.textSoft }}><strong>Acción / respuesta:</strong> {node.action}</p>}
       {!node.description && !node.action && <p style={{ margin: "4px 0 0", fontFamily: sans, fontSize: 13, color: K.textMute }}>Este nodo no tiene descripción ni acción.</p>}
     </div>
@@ -72,12 +72,12 @@ export default function StructureBlock({ block, editing, selected, isDesktop, on
   const Icon = info.icon;
   const header = (
     <div style={{ display: "flex", flexDirection: "column", gap: 4, marginBottom: 10 }}>
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: sans, fontSize: 11.5, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: K.accent }}>
+      <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: sans, fontSize: 11.5, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: K.accent }}>
         <Icon size={14} />{info.label}
       </span>
       {editing
-        ? <AutoText value={block.title ?? ""} onChange={(title) => onChange({ title })} placeholder="Título de la estructura (opcional)" ariaLabel="Título de la estructura" style={{ fontFamily: serif, fontSize: 19, fontWeight: 700 }} />
-        : block.title && <div style={{ fontFamily: serif, fontSize: 19, fontWeight: 700 }}>{block.title}</div>}
+        ? <AutoText value={block.title ?? ""} onChange={(title) => onChange({ title })} placeholder="Título de la estructura (opcional)" ariaLabel="Título de la estructura" style={{ fontSize: 19, fontWeight: 600 }} />
+        : block.title && <div style={{ fontSize: 19, fontWeight: 600 }}>{block.title}</div>}
     </div>
   );
 

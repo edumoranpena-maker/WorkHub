@@ -8,15 +8,15 @@
 import { Plus, X, Copy, ArrowUp, ArrowDown, Trash2 } from "lucide-react";
 import ActionMenu from "../../components/ActionMenu.jsx";
 import AutoText from "../AutoText.jsx";
-import { K, serif, sans } from "../../theme.js";
+import { K, sans } from "../../theme.js";
 import { NODE_TYPES } from "./structureTypes.js";
 import { uid } from "../../utils.js";
 
 const COND = NODE_TYPES.condition, ACT = NODE_TYPES.action, RES = NODE_TYPES.result;
 const MIN_COL = 150;
 
-const th = (t) => ({ padding: "9px 12px", textAlign: "left", background: t.bg, color: t.color, borderBottom: `2px solid ${t.color}`, fontFamily: sans, fontSize: 12.5, fontWeight: 700, verticalAlign: "bottom", minWidth: MIN_COL });
-const td = { padding: "9px 12px", borderBottom: `1px solid ${K.border}`, verticalAlign: "top", fontFamily: serif, fontSize: 15, lineHeight: 1.45, color: K.text, minWidth: MIN_COL };
+const th = (t) => ({ padding: "9px 12px", textAlign: "left", background: t.bg, color: t.color, borderBottom: `2px solid ${t.color}`, fontFamily: sans, fontSize: 12.5, fontWeight: 600, verticalAlign: "bottom", minWidth: MIN_COL });
+const td = { padding: "9px 12px", borderBottom: `1px solid ${K.border}`, verticalAlign: "top", fontSize: 15, lineHeight: 1.45, color: K.text, minWidth: MIN_COL };
 
 export default function MatrixBlock({ block, editing, onChange }) {
   const cols = block.matrixCols ?? [];
@@ -48,7 +48,7 @@ export default function MatrixBlock({ block, editing, onChange }) {
   const delRow = (id) => onChange({ matrixRows: rows.filter(r => r.id !== id) });
 
   const field = (value, onValue, placeholder, label) => (
-    <AutoText value={value} onChange={onValue} placeholder={placeholder} ariaLabel={label} style={{ fontFamily: serif, fontSize: 15, lineHeight: 1.45 }} />
+    <AutoText value={value} onChange={onValue} placeholder={placeholder} ariaLabel={label} style={{ fontSize: 15, lineHeight: 1.45 }} />
   );
 
   return (
@@ -87,7 +87,7 @@ export default function MatrixBlock({ block, editing, onChange }) {
             {rows.map((r, ri) => (
               <tr key={r.id} data-matrix-row>
                 {cols.map(c => (
-                  <td key={c.id} style={{ ...td, background: ri % 2 ? "#fbf8f1" : K.surface }}>
+                  <td key={c.id} style={{ ...td, background: ri % 2 ? K.bg : K.surface }}>
                     {editing ? field(r.cells?.[c.id] ?? "", (v) => setCell(r.id, c.id, v), "—", `${c.title}, fila ${ri + 1}`) : (r.cells?.[c.id] || "—")}
                   </td>
                 ))}
@@ -114,12 +114,12 @@ export default function MatrixBlock({ block, editing, onChange }) {
       </div>
       {editing && (
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
-          <button type="button" onClick={addRow} className="kn-hover" style={addBtn}><Plus size={15} /> Fila</button>
-          <button type="button" onClick={addCol} className="kn-hover" style={addBtn}><Plus size={15} /> Condición</button>
+          <button type="button" onClick={addRow} className="kn-hover" style={addBtn}><Plus size={16} /> Fila</button>
+          <button type="button" onClick={addCol} className="kn-hover" style={addBtn}><Plus size={16} /> Condición</button>
         </div>
       )}
     </div>
   );
 }
 
-const addBtn = { display: "inline-flex", alignItems: "center", gap: 6, height: 36, padding: "0 12px", borderRadius: 9, border: `1px solid ${K.borderStrong}`, background: "transparent", color: K.textSoft, fontSize: 13.5, fontWeight: 600, cursor: "pointer" };
+const addBtn = { display: "inline-flex", alignItems: "center", gap: 6, height: 36, padding: "0 12px", borderRadius: 8, border: `1px solid ${K.borderStrong}`, background: "transparent", color: K.textSoft, fontSize: 13.5, fontWeight: 600, cursor: "pointer" };

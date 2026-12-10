@@ -10,10 +10,12 @@ import { Play, HelpCircle, Zap, Flag, GitBranch, Workflow, ListTree, Table } fro
 import { K } from "../../theme.js";
 
 export const NODE_TYPES = {
-  start:     { icon: Play,       color: "#201b14", bg: "#201b14", ink: "#fff8f2", soft: "#efe9dc" },
-  condition: { icon: HelpCircle, color: K.blue,    bg: "#e6eef2", ink: K.text,    soft: "#eef3f6" },
-  action:    { icon: Zap,        color: K.accent,  bg: K.accentSoft, ink: K.text, soft: "#f8ece6" },
-  result:    { icon: Flag,       color: K.green,   bg: "#e3efe7", ink: K.text,    soft: "#edf4ef" },
+// Semantic colors, deliberately NOT the accent (the accent means "selected / interactive"):
+//   inicio → neutral ink · condición → amber · acción → blue · resultado → green
+  start:     { icon: Play,       color: K.text,  bg: K.text,      ink: K.bg,   soft: K.sunken },
+  condition: { icon: HelpCircle, color: K.amber, bg: K.amberSoft, ink: K.text, soft: K.amberSoft },
+  action:    { icon: Zap,        color: K.blue,  bg: K.blueSoft,  ink: K.text, soft: K.blueSoft },
+  result:    { icon: Flag,       color: K.green, bg: K.greenSoft, ink: K.text, soft: K.greenSoft },
 };
 export const TYPE_ORDER = ["start", "condition", "action", "result"];
 

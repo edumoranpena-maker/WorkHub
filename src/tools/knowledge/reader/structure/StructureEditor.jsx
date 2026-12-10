@@ -13,7 +13,7 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import { Plus, ChevronDown, Copy, ArrowUp, ArrowDown, Trash2, Link2, Move, CornerDownRight, Unlink } from "lucide-react";
 import ActionMenu from "../../components/ActionMenu.jsx";
 import AutoText from "../AutoText.jsx";
-import { K, serif, sans } from "../../theme.js";
+import { K, sans, alpha } from "../../theme.js";
 import { NODE_TYPES, TYPE_ORDER, labelsFor, KINDS } from "./structureTypes.js";
 import * as M from "./structureModel.js";
 
@@ -26,8 +26,8 @@ function Chip({ type, label, onClick }) {
   const t = NODE_TYPES[type];
   return (
     <button type="button" onClick={onClick} aria-label={`Añadir ${label.toLowerCase()}`}
-      style={{ display: "inline-flex", alignItems: "center", gap: 4, height: 30, padding: "0 10px", borderRadius: 15, border: `1px dashed ${t.color}`, background: "transparent", color: t.type === "start" ? K.text : t.color, fontSize: 12.5, fontWeight: 700, cursor: "pointer" }}>
-      <Plus size={13} strokeWidth={2.6} />{label}
+      style={{ display: "inline-flex", alignItems: "center", gap: 4, height: 30, padding: "0 10px", borderRadius: 15, border: `1px dashed ${t.color}`, background: "transparent", color: t.type === "start" ? K.text : t.color, fontSize: 12.5, fontWeight: 600, cursor: "pointer" }}>
+      <Plus size={14} className="kn-bold" />{label}
     </button>
   );
 }
@@ -35,7 +35,7 @@ function Chip({ type, label, onClick }) {
 function PickerRow({ title, options, onPick, onCancel }) {
   return (
     <div role="group" aria-label={title} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, marginTop: 8, padding: 8, borderRadius: 10, background: K.sunken }}>
-      <span style={{ fontSize: 12.5, fontWeight: 700, color: K.textSoft }}>{title}</span>
+      <span style={{ fontSize: 12.5, fontWeight: 600, color: K.textSoft }}>{title}</span>
       <select autoFocus defaultValue="" onChange={(e) => e.target.value && onPick(e.target.value)} aria-label={title}
         style={{ ...inputBase, flex: 1, minWidth: 140, height: 34, padding: "0 8px", fontSize: 13 }}>
         <option value="" disabled>Elige un nodo…</option>
@@ -51,7 +51,7 @@ function EdgeLabelInput({ edge, placeholder, onChange }) {
     <div style={{ display: "flex", alignItems: "center", gap: 6, margin: "0 0 5px" }}>
       <CornerDownRight size={14} color={K.textMute} style={{ flexShrink: 0 }} />
       <input value={edge.label} onChange={(e) => onChange(edge.id, { label: e.target.value })} placeholder={placeholder} aria-label="Etiqueta de la rama"
-        style={{ ...inputBase, flex: 1, minWidth: 0, height: 30, padding: "0 9px", fontSize: 12.5, fontWeight: 700, color: K.textSoft, background: K.bg }} />
+        style={{ ...inputBase, flex: 1, minWidth: 0, height: 30, padding: "0 9px", fontSize: 12.5, fontWeight: 600, color: K.textSoft, background: K.bg }} />
     </div>
   );
 }
@@ -93,7 +93,7 @@ export default function StructureEditor({ block, onChange, selectedNodeId, onSel
   return (
     <div ref={wrapRef} data-structure-editor style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
-        <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: K.textMute }}>Campos de la estructura</span>
+        <span style={{ fontSize: 12, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: K.textMute }}>Campos de la estructura</span>
         <span style={{ fontSize: 12, color: K.textMute }}>{s.nodes.length} nodos · {levels} {levels === 1 ? "nivel" : "niveles"}</span>
       </div>
 
@@ -103,9 +103,9 @@ export default function StructureEditor({ block, onChange, selectedNodeId, onSel
             <div key={`l-${row.edge.id}`} data-link-row style={{ marginLeft: indentOf(row.depth), paddingLeft: 12, borderLeft: `2px solid ${K.border}` }}>
               {showEdgeLabels && <EdgeLabelInput edge={row.edge} placeholder={edgePlaceholder} onChange={(id, f) => commit(M.updateEdge(s, id, f))} />}
               <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", borderRadius: 10, border: `1.5px dashed ${K.accent}`, background: K.accentSoft }}>
-                <Link2 size={15} color={K.accent} style={{ flexShrink: 0 }} />
+                <Link2 size={16} color={K.accent} style={{ flexShrink: 0 }} />
                 <button type="button" onClick={() => onSelectNode?.(row.target.id)} title="Ir al nodo"
-                  style={{ flex: 1, minWidth: 0, textAlign: "left", border: "none", background: "none", cursor: "pointer", fontFamily: serif, fontSize: 14.5, fontWeight: 700, color: K.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  style={{ flex: 1, minWidth: 0, textAlign: "left", border: "none", background: "none", cursor: "pointer", fontSize: 14.5, fontWeight: 600, color: K.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                   Conecta con «{row.target.title || "sin título"}»
                 </button>
                 <button type="button" onClick={() => commit(M.removeEdge(s, row.edge.id))} aria-label="Quitar conexión"
@@ -141,10 +141,10 @@ export default function StructureEditor({ block, onChange, selectedNodeId, onSel
             {edge && showEdgeLabels && <EdgeLabelInput edge={edge} placeholder={edgePlaceholder} onChange={(id, f) => commit(M.updateEdge(s, id, f))} />}
             <div
               onClick={() => onSelectNode?.(node.id)}
-              style={{ padding: 8, borderRadius: 12, background: t.soft, borderStyle: "solid", borderWidth: "1.5px 1.5px 1.5px 4px", borderColor: `${isSel ? K.accent : "transparent"} ${isSel ? K.accent : "transparent"} ${isSel ? K.accent : "transparent"} ${t.color}`, boxShadow: isSel ? `0 0 0 3px ${K.accent}22` : "none" }}>
+              style={{ padding: 8, borderRadius: 12, background: t.soft, borderStyle: "solid", borderWidth: "1.5px 1.5px 1.5px 4px", borderColor: `${isSel ? K.accent : "transparent"} ${isSel ? K.accent : "transparent"} ${isSel ? K.accent : "transparent"} ${t.color}`, boxShadow: isSel ? `0 0 0 3px ${alpha(K.accent, 13)}` : "none" }}>
               <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 6 }}>
                 <select value={node.type} disabled={isRoot} aria-label="Tipo de nodo" onChange={(e) => commit(M.updateNode(s, node.id, { type: e.target.value }))}
-                  style={{ ...inputBase, flexShrink: 0, height: 34, padding: "0 4px", fontSize: 12, fontWeight: 700, color: t.color, width: 98 }}>
+                  style={{ ...inputBase, flexShrink: 0, height: 34, padding: "0 4px", fontSize: 12, fontWeight: 600, color: t.color, width: 98 }}>
                   {TYPE_ORDER.filter(ty => !isRoot ? ty !== "start" : ty === "start").map(ty => <option key={ty} value={ty}>{labels[ty]}</option>)}
                 </select>
                 <TitleInput node={node} focus={focusId === node.id} onFocused={() => setFocusId(null)}
@@ -152,7 +152,7 @@ export default function StructureEditor({ block, onChange, selectedNodeId, onSel
                   onChange={(title) => commit(M.updateNode(s, node.id, { title }))} onSelect={() => onSelectNode?.(node.id)} />
                 <button type="button" onClick={() => toggle(node.id)} aria-expanded={open} aria-label={open ? "Ocultar detalles" : "Mostrar detalles"} title="Descripción y acción"
                   style={{ width: 34, height: 34, borderRadius: 8, border: "none", background: open ? K.surface : "transparent", color: K.textSoft, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", flexShrink: 0 }}>
-                  <ChevronDown size={17} style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform .15s" }} />
+                  <ChevronDown size={16} style={{ transform: open ? "rotate(180deg)" : "none", transition: "transform .15s" }} />
                 </button>
                 <ActionMenu actions={actions} label={`Acciones del nodo ${node.title || ""}`.trim()} size={34} />
               </div>
@@ -199,6 +199,6 @@ function TitleInput({ node, focus, onFocused, placeholder, onChange, onSelect })
   useEffect(() => { if (focus) { ref.current?.focus(); onFocused(); } }, [focus]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <input ref={ref} value={node.title} onChange={(e) => onChange(e.target.value)} onFocus={onSelect} placeholder={placeholder} aria-label="Título del nodo"
-      style={{ ...inputBase, flex: "1 1 150px", minWidth: 0, height: 34, padding: "0 10px", fontSize: 14.5, fontWeight: 700, fontFamily: serif }} />
+      style={{ ...inputBase, flex: "1 1 150px", minWidth: 0, height: 34, padding: "0 10px", fontSize: 14.5, fontWeight: 600 }} />
   );
 }

@@ -11,7 +11,7 @@
  */
 import { useState, useRef, useEffect, useMemo, useId } from "react";
 import { ZoomIn, ZoomOut, Scan, Maximize2, X, ArrowRight, ArrowDown } from "lucide-react";
-import { K, serif, sans } from "../../theme.js";
+import { K, sans, mono, alpha } from "../../theme.js";
 import { layoutStructure, NODE_W, NODE_H } from "./structureLayout.js";
 import { NODE_TYPES, TYPE_ORDER, labelsFor } from "./structureTypes.js";
 
@@ -33,17 +33,17 @@ function NodeCard({ node, pos, labels, selected, onClick }) {
         position: "absolute", left: pos.x, top: pos.y, width: NODE_W, height: NODE_H, boxSizing: "border-box",
         padding: isStart ? "8px 22px" : "8px 12px", borderRadius: isStart ? 999 : node.type === "condition" ? 16 : 10,
         background: t.bg, color: t.ink, border: `1.6px ${node.type === "condition" ? "dashed" : "solid"} ${t.color}`,
-        boxShadow: selected ? `0 0 0 3px ${K.accent}66` : "0 1px 3px rgba(40,30,15,.12)", cursor: "pointer",
+        boxShadow: selected ? `0 0 0 3px ${alpha(K.accent, 40)}` : K.shadow, cursor: "pointer",
         display: "flex", flexDirection: "column", justifyContent: "center", alignItems: isStart ? "center" : "flex-start", gap: 2, overflow: "hidden", textAlign: isStart ? "center" : "left",
       }}>
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontFamily: sans, fontSize: 10, fontWeight: 700, letterSpacing: "0.09em", textTransform: "uppercase", color: isStart ? "#d9cdb6" : t.color }}>
-        <Icon size={11} strokeWidth={2.4} />{labels[node.type]}
+      <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontFamily: sans, fontSize: 10, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: isStart ? alpha(K.bg, 75) : t.color }}>
+        <Icon size={11} className="kn-bold" />{labels[node.type]}
       </span>
-      <span style={{ fontFamily: serif, fontSize: 14.5, fontWeight: 700, lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: node.action ? 2 : 3, WebkitBoxOrient: "vertical", overflow: "hidden", fontStyle: node.title ? "normal" : "italic", opacity: node.title ? 1 : 0.55 }}>
+      <span style={{ fontSize: 14.5, fontWeight: 600, lineHeight: 1.2, display: "-webkit-box", WebkitLineClamp: node.action ? 2 : 3, WebkitBoxOrient: "vertical", overflow: "hidden", fontStyle: node.title ? "normal" : "italic", opacity: node.title ? 1 : 0.55 }}>
         {node.title || "Sin título"}
       </span>
       {node.action && (
-        <span style={{ fontFamily: sans, fontSize: 11.5, color: isStart ? "#d9cdb6" : K.textSoft, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>→ {node.action}</span>
+        <span style={{ fontFamily: sans, fontSize: 11.5, color: isStart ? alpha(K.bg, 75) : K.textSoft, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>→ {node.action}</span>
       )}
     </div>
   );
@@ -72,7 +72,7 @@ function Legend({ labels }) {
 function CtrlBtn({ icon: Icon, label, onClick, active }) {
   return (
     <button type="button" onClick={onClick} aria-label={label} title={label} aria-pressed={active}
-      style={{ width: 34, height: 34, borderRadius: 9, border: `1px solid ${K.border}`, background: K.surface, color: K.textSoft, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", boxShadow: "0 1px 2px rgba(40,30,15,.08)" }}>
+      style={{ width: 34, height: 34, borderRadius: 8, border: `1px solid ${K.border}`, background: K.surface, color: K.textSoft, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", boxShadow: K.shadow }}>
       <Icon size={16} />
     </button>
   );
@@ -216,13 +216,13 @@ function Canvas({ structure, orientation, onOrientation, selectedId, onSelect, l
         onPointerDown={onPointerDown} onKeyDown={onKeyDown}
         style={{
           position: "relative", flex: fullscreen ? 1 : undefined, height: fullscreen ? undefined : height, minHeight: 0, overflow: "hidden", touchAction: "none", userSelect: "none", cursor: "grab",
-          backgroundColor: "#faf6ee", backgroundImage: `radial-gradient(${K.borderStrong} 1px, transparent 1px)`, backgroundSize: `${gridSize}px ${gridSize}px`, backgroundPosition: `${view.x}px ${view.y}px`,
+          backgroundColor: K.bg, backgroundImage: `radial-gradient(${K.borderStrong} 1px, transparent 1px)`, backgroundSize: `${gridSize}px ${gridSize}px`, backgroundPosition: `${view.x}px ${view.y}px`,
         }}>
         <div data-structure-layer style={{ position: "absolute", left: 0, top: 0, width: layout.w, height: layout.h, transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})`, transformOrigin: "0 0" }}>
           <svg width={layout.w} height={layout.h} aria-hidden="true" style={{ position: "absolute", left: 0, top: 0, overflow: "visible", pointerEvents: "none" }}>
             <defs>
               <marker id={markerId} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                <path d="M 0 1 L 9 5 L 0 9 z" fill="#8a7f68" />
+                <path d="M 0 1 L 9 5 L 0 9 z" fill={K.textMute} />
               </marker>
               <marker id={`${markerId}-l`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                 <path d="M 0 1 L 9 5 L 0 9 z" fill={K.accent} />
@@ -230,12 +230,12 @@ function Canvas({ structure, orientation, onOrientation, selectedId, onSelect, l
             </defs>
             {layout.edges.map(e => (
               <path key={e.id} data-edge={e.id} data-edge-link={!e.tree || undefined} d={e.path} fill="none"
-                stroke={e.tree ? "#8a7f68" : K.accent} strokeWidth={1.7} strokeDasharray={e.tree ? undefined : "6 4"}
+                stroke={e.tree ? K.textMute : K.accent} strokeWidth={1.7} strokeDasharray={e.tree ? undefined : "6 4"}
                 markerEnd={`url(#${e.tree ? markerId : `${markerId}-l`})`} />
             ))}
           </svg>
           {layout.edges.filter(e => e.label).map(e => (
-            <span key={`l-${e.id}`} data-edge-label style={{ position: "absolute", left: e.mid.x, top: e.mid.y, transform: "translate(-50%, -50%)", maxWidth: 140, padding: "2px 9px", borderRadius: 10, background: K.surface, border: `1px solid ${K.borderStrong}`, fontFamily: sans, fontSize: 11.5, fontWeight: 700, color: K.textSoft, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", pointerEvents: "none" }}>
+            <span key={`l-${e.id}`} data-edge-label style={{ position: "absolute", left: e.mid.x, top: e.mid.y, transform: "translate(-50%, -50%)", maxWidth: 140, padding: "2px 9px", borderRadius: 10, background: K.surface, border: `1px solid ${K.borderStrong}`, fontFamily: sans, fontSize: 11.5, fontWeight: 600, color: K.textSoft, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", pointerEvents: "none" }}>
               {e.label}
             </span>
           ))}
@@ -253,7 +253,7 @@ function Canvas({ structure, orientation, onOrientation, selectedId, onSelect, l
             onClick={() => { touched.current = false; onOrientation(orientation === "v" ? "h" : "v"); }} />
           {!fullscreen && <CtrlBtn icon={Maximize2} label="Pantalla completa" onClick={onToggleFullscreen} />}
         </div>
-        <span data-nopan aria-live="polite" style={{ position: "absolute", left: 10, bottom: 8, fontSize: 11.5, fontWeight: 700, color: K.textMute, background: "#faf6eecc", padding: "1px 7px", borderRadius: 8 }}>
+        <span data-nopan aria-live="polite" style={{ position: "absolute", left: 10, bottom: 8, fontFamily: mono, fontSize: 11.5, fontWeight: 500, color: K.textMute, background: alpha(K.bg, 80), padding: "1px 7px", borderRadius: 8 }}>
           {Math.round(view.k * 100)} %
         </span>
       </div>
@@ -278,7 +278,7 @@ export default function StructureViewer({ structure, orientation, onOrientation,
       <div role="dialog" aria-modal="true" aria-label="Estructura a pantalla completa"
         style={{ position: "fixed", inset: 0, zIndex: 3200, background: K.bg, display: "flex", flexDirection: "column" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, height: 54, padding: "0 12px 0 18px", background: K.surface, borderBottom: `1px solid ${K.border}`, flexShrink: 0 }}>
-          <span style={{ flex: 1, minWidth: 0, fontFamily: serif, fontSize: 17, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title || "Estructura"}</span>
+          <span style={{ flex: 1, minWidth: 0, fontSize: 17, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title || "Estructura"}</span>
           <button type="button" onClick={() => setFull(false)} aria-label="Cerrar pantalla completa"
             style={{ display: "inline-flex", alignItems: "center", gap: 6, height: 38, padding: "0 14px", borderRadius: 10, border: `1px solid ${K.borderStrong}`, background: "transparent", color: K.text, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
             <X size={16} /> Cerrar
