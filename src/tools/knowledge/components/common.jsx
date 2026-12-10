@@ -4,7 +4,7 @@
  * EmptyState, BackButton, PrimaryAction.
  */
 import { ChevronLeft } from "lucide-react";
-import { K, serif, sans } from "../theme.js";
+import { K, sans, mono } from "../theme.js";
 
 export function ScreenScroll({ isDesktop, maxWidth = 1120, children }) {
   return (
@@ -19,7 +19,7 @@ export function ScreenScroll({ isDesktop, maxWidth = 1120, children }) {
 export function SectionTitle({ children, action, level = 2 }) {
   return (
     <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, margin: "0 0 14px" }}>
-      <h2 style={{ margin: 0, fontFamily: serif, fontSize: level === 1 ? 32 : 21, fontWeight: 700, letterSpacing: "-0.015em", color: K.text }}>
+      <h2 style={{ margin: 0, fontSize: level === 1 ? 26 : 18, fontWeight: 600, letterSpacing: "-0.015em", color: K.text }}>
         {children}
       </h2>
       {action}
@@ -40,18 +40,18 @@ export function EmptyState({ icon: Icon, title, text, action, compact }) {
   return (
     <div style={{
       display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 8,
-      padding: compact ? "26px 20px" : "48px 24px", borderRadius: 16, border: `1px dashed ${K.borderStrong}`, background: K.surface,
+      padding: compact ? "26px 20px" : "48px 24px", borderRadius: 12, border: `1px dashed ${K.borderStrong}`, background: K.surface,
     }}>
       {Icon && (
-        <div style={{ width: 46, height: 46, borderRadius: 23, background: K.accentSoft, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 4 }}>
-          <Icon size={21} color={K.accent} strokeWidth={1.8} />
+        <div style={{ width: 44, height: 44, borderRadius: 10, background: K.accentSoft, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 4 }}>
+          <Icon size={20} color={K.accent} />
         </div>
       )}
-      <h3 style={{ margin: 0, fontFamily: serif, fontSize: 18, fontWeight: 700 }}>{title}</h3>
+      <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600 }}>{title}</h3>
       {text && <p style={{ margin: 0, maxWidth: 380, fontSize: 14, lineHeight: 1.55, color: K.textSoft }}>{text}</p>}
       {action && (
-        <button type="button" onClick={action.onClick}
-          style={{ marginTop: 10, height: 40, padding: "0 18px", borderRadius: 11, border: "none", background: K.accent, color: K.accentInk, fontSize: 14, fontWeight: 700, cursor: "pointer", fontFamily: sans }}>
+        <button type="button" onClick={action.onClick} className="kn-primary"
+          style={{ marginTop: 10, height: 40, padding: "0 16px", borderRadius: 8, border: "none", background: K.accent, color: K.accentInk, fontSize: 14, fontWeight: 500, cursor: "pointer" }}>
           {action.label}
         </button>
       )}
@@ -62,17 +62,17 @@ export function EmptyState({ icon: Icon, title, text, action, compact }) {
 export function BackButton({ label, onClick }) {
   return (
     <button type="button" onClick={onClick} className="kn-hover"
-      style={{ display: "inline-flex", alignItems: "center", gap: 2, height: 34, padding: "0 10px 0 4px", borderRadius: 10, border: "none", background: "transparent", color: K.textSoft, fontSize: 14, fontWeight: 600, cursor: "pointer", marginLeft: -4 }}>
-      <ChevronLeft size={18} strokeWidth={2.2} />{label}
+      style={{ display: "inline-flex", alignItems: "center", gap: 2, height: 34, padding: "0 10px 0 4px", borderRadius: 8, border: "none", background: "transparent", color: K.textSoft, fontSize: 14, fontWeight: 500, cursor: "pointer", marginLeft: -4 }}>
+      <ChevronLeft size={18} />{label}
     </button>
   );
 }
 
 export function PrimaryAction({ children, onClick, icon: Icon, style }) {
   return (
-    <button type="button" onClick={onClick}
-      style={{ height: 42, padding: "0 18px", borderRadius: 11, border: "none", background: K.accent, color: K.accentInk, fontSize: 14, fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8, ...style }}>
-      {Icon && <Icon size={16} strokeWidth={2.2} />}{children}
+    <button type="button" onClick={onClick} className="kn-primary"
+      style={{ height: 40, padding: "0 16px", borderRadius: 8, border: "none", background: K.accent, color: K.accentInk, fontSize: 14, fontWeight: 500, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8, ...style }}>
+      {Icon && <Icon size={16} />}{children}
     </button>
   );
 }
@@ -80,8 +80,13 @@ export function PrimaryAction({ children, onClick, icon: Icon, style }) {
 export function GhostAction({ children, onClick, icon: Icon, style }) {
   return (
     <button type="button" onClick={onClick} className="kn-hover"
-      style={{ height: 42, padding: "0 16px", borderRadius: 11, border: `1px solid ${K.borderStrong}`, background: "transparent", color: K.text, fontSize: 14, fontWeight: 600, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8, ...style }}>
+      style={{ height: 40, padding: "0 14px", borderRadius: 8, border: `1px solid ${K.border}`, background: K.surface, color: K.text, fontSize: 14, fontWeight: 500, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 8, ...style }}>
       {Icon && <Icon size={16} />}{children}
     </button>
   );
+}
+
+/** Technical data (percentages, times, ids, references) in JetBrains Mono. */
+export function Mono({ children, style }) {
+  return <span style={{ fontFamily: mono, fontSize: "0.92em", letterSpacing: "-0.01em", ...style }}>{children}</span>;
 }

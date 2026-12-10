@@ -18,7 +18,7 @@ function Chip({ active, children, onClick }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={active}
       style={{
-        height: 32, padding: "0 12px", borderRadius: 16, cursor: "pointer", fontSize: 13, fontWeight: 600,
+        height: 32, padding: "0 12px", borderRadius: 16, cursor: "pointer", fontSize: 13, fontWeight: 500,
         border: `1px solid ${active ? K.accent : K.border}`, background: active ? K.accentSoft : "transparent",
         color: active ? K.accent : K.textSoft,
       }}>
@@ -98,7 +98,7 @@ function Form({ mode, initial, onSubmit, onClose }) {
         <SecondaryButton icon={Upload} onClick={() => fileRef.current?.click()} style={{ height: 38 }}>{busy ? "Procesando…" : image ? "Cambiar imagen" : "Subir portada"}</SecondaryButton>
         {image && <SecondaryButton icon={ImageOff} onClick={() => setImage(null)} style={{ height: 38 }}>Quitar imagen</SecondaryButton>}
       </div>
-      {error && <div role="alert" style={{ marginTop: 8, fontSize: 13, color: "#b3261e" }}>{error}</div>}
+      {error && <div role="alert" style={{ marginTop: 8, fontSize: 13, color: K.danger }}>{error}</div>}
       {image ? (
         <>
           <div style={{ marginTop: 8, fontSize: 12.5, color: K.textMute }}>La imagen se recorta al centro para ocupar toda la portada.</div>

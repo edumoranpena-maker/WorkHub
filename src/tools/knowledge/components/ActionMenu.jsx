@@ -90,8 +90,8 @@ export default function ActionMenu({ actions = [], label = "Más acciones", size
           className="kn-enter"
           style={{
             position: "fixed", top: pos.top, left: pos.left, width: MENU_W, zIndex: 3300,
-            background: K.surface, border: `1px solid ${K.border}`, borderRadius: 14, padding: 6,
-            boxShadow: "0 12px 40px -8px rgba(40,30,15,.35)",
+            background: K.surface, border: `1px solid ${K.border}`, borderRadius: 12, padding: 6,
+            boxShadow: K.shadowPop,
           }}>
           {items.map(a => {
             const Icon = a.icon;
@@ -101,12 +101,12 @@ export default function ActionMenu({ actions = [], label = "Más acciones", size
                 onClick={(e) => { e.stopPropagation(); close(); a.onSelect(); }}
                 style={{
                   display: "flex", alignItems: "center", gap: 10, width: "100%", height: 42, padding: "0 10px",
-                  borderRadius: 9, border: "none", background: "transparent", cursor: "pointer", textAlign: "left",
-                  fontFamily: sans, fontSize: 13.5, fontWeight: 500, color: a.danger ? "#b3261e" : K.text,
+                  borderRadius: 8, border: "none", background: "transparent", cursor: "pointer", textAlign: "left",
+                  fontFamily: sans, fontSize: 13.5, fontWeight: 500, color: a.danger ? K.danger : K.text,
                 }}>
-                {Icon && <Icon size={16} strokeWidth={1.9} color={a.danger ? "#b3261e" : K.textSoft} />}
+                {Icon && <Icon size={16} color={a.danger ? K.danger : K.textSoft} />}
                 <span style={{ flex: 1 }}>{a.label}</span>
-                {a.active && <Check size={15} color={K.accent} />}
+                {a.active && <Check size={16} color={K.accent} />}
               </button>
             );
           })}

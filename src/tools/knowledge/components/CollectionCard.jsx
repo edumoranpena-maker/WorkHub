@@ -11,7 +11,7 @@ import { BookOpen, PlayCircle, Pencil } from "lucide-react";
 import CollectionCover from "./CollectionCover.jsx";
 import ActionMenu from "./ActionMenu.jsx";
 import { ProgressBar } from "./common.jsx";
-import { K, serif } from "../theme.js";
+import { K } from "../theme.js";
 import { plural } from "../utils.js";
 
 export function collectionActions(collection, data, { onOpenCollection, onOpenDocument, onEditCollection }) {
@@ -36,7 +36,7 @@ export default function CollectionCard({ collection, data, onOpen, actions, cove
       <div style={{ display: "flex", alignItems: "flex-start", gap: 4, minWidth: 0 }}>
         <button type="button" onClick={onOpen}
           style={{ flex: 1, minWidth: 0, textAlign: "left", padding: 0, border: "none", background: "none", cursor: "pointer" }}>
-          <div style={{ fontFamily: serif, fontSize: compact ? 15 : 16.5, fontWeight: 700, lineHeight: 1.25, color: K.text, letterSpacing: "-0.01em" }}>{collection.title}</div>
+          <div style={{ fontSize: compact ? 15 : 16, fontWeight: 500, lineHeight: 1.25, color: K.text, letterSpacing: "-0.01em" }}>{collection.title}</div>
           <div style={{ marginTop: 3, fontSize: 12.5, color: K.textMute }}>
             {chapterCount ? plural(chapterCount, "capítulo", "capítulos") : "Sin capítulos"}
           </div>

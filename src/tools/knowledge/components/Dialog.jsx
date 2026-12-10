@@ -14,7 +14,7 @@
 import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { X } from "lucide-react";
-import { K, serif } from "../theme.js";
+import { K } from "../theme.js";
 
 export default function Dialog({ open, onClose, title, isDesktop, children, maxWidth = 480 }) {
   useEffect(() => {
@@ -30,7 +30,7 @@ export default function Dialog({ open, onClose, title, isDesktop, children, maxW
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.16 }}
       onClick={onClose}
       style={{
-        position: "fixed", inset: 0, zIndex: 3200, background: "rgba(32,27,20,.5)",
+        position: "fixed", inset: 0, zIndex: 3200, background: K.overlay,
         display: "flex", alignItems: isDesktop ? "center" : "flex-end", justifyContent: "center",
         padding: isDesktop ? 20 : 0,
       }}>
@@ -43,13 +43,13 @@ export default function Dialog({ open, onClose, title, isDesktop, children, maxW
         style={{
           background: K.surface, color: K.text, width: "100%", maxWidth: isDesktop ? maxWidth : "100%",
           maxHeight: isDesktop ? "86vh" : "88vh", display: "flex", flexDirection: "column", overflow: "hidden",
-          borderRadius: isDesktop ? 18 : "20px 20px 0 0", border: `1px solid ${K.border}`,
-          boxShadow: "0 24px 60px -12px rgba(0,0,0,.4)",
+          borderRadius: isDesktop ? 12 : "14px 14px 0 0", border: `1px solid ${K.border}`,
+          boxShadow: K.shadowPop,
         }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "18px 20px 8px", flexShrink: 0 }}>
-          <h2 style={{ margin: 0, fontFamily: serif, fontSize: 21, fontWeight: 700, letterSpacing: "-0.01em" }}>{title}</h2>
+          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 600, letterSpacing: "-0.01em" }}>{title}</h2>
           <button type="button" onClick={onClose} aria-label="Cerrar" className="kn-hover"
-            style={{ width: 34, height: 34, borderRadius: 17, border: "none", background: "transparent", color: K.textSoft, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
+            style={{ width: 32, height: 32, borderRadius: 8, border: "none", background: "transparent", color: K.textSoft, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}>
             <X size={18} />
           </button>
         </div>
@@ -62,17 +62,17 @@ export default function Dialog({ open, onClose, title, isDesktop, children, maxW
 }
 
 // Shared form bits so dialogs look the same.
-export const fieldLabel = { display: "block", margin: "14px 0 6px", fontSize: 12, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", color: K.textMute };
+export const fieldLabel = { display: "block", margin: "14px 0 6px", fontSize: 12.5, fontWeight: 500, color: K.textSoft };
 export const fieldInput = {
-  width: "100%", boxSizing: "border-box", background: K.bg, border: `1.5px solid ${K.border}`, borderRadius: 11,
-  padding: "11px 13px", fontSize: 15, outline: "none", fontFamily: "inherit",
+  width: "100%", boxSizing: "border-box", background: K.bg, border: `1px solid ${K.borderStrong}`, borderRadius: 8,
+  padding: "10px 12px", fontSize: 14.5, outline: "none", fontFamily: "inherit",
 };
 export function PrimaryButton({ children, disabled, onClick, type = "button", style }) {
   return (
-    <button type={type} onClick={onClick} disabled={disabled}
+    <button type={type} onClick={onClick} disabled={disabled} className="kn-primary"
       style={{
-        height: 42, padding: "0 18px", borderRadius: 11, border: "none", cursor: disabled ? "default" : "pointer",
-        background: disabled ? K.borderStrong : K.accent, color: K.accentInk, fontSize: 14, fontWeight: 700, ...style,
+        height: 40, padding: "0 16px", borderRadius: 8, border: "none", cursor: disabled ? "not-allowed" : "pointer",
+        background: K.accent, color: K.accentInk, fontSize: 14, fontWeight: 500, ...style,
       }}>
       {children}
     </button>
@@ -82,8 +82,8 @@ export function SecondaryButton({ children, onClick, style, icon: Icon }) {
   return (
     <button type="button" onClick={onClick} className="kn-hover"
       style={{
-        height: 42, padding: "0 16px", borderRadius: 11, border: `1px solid ${K.borderStrong}`, background: "transparent",
-        color: K.text, cursor: "pointer", fontSize: 14, fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 8, ...style,
+        height: 40, padding: "0 14px", borderRadius: 8, border: `1px solid ${K.border}`, background: K.surface,
+        color: K.text, cursor: "pointer", fontSize: 14, fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 8, ...style,
       }}>
       {Icon && <Icon size={16} />}{children}
     </button>

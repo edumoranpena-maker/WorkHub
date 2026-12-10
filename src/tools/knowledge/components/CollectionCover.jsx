@@ -4,7 +4,11 @@
  * Text scales with the cover's own width (container query units), so the
  * same component works at 44px (list rows) and 220px (hero).
  */
-import { COVER_PALETTES, serif, sans } from "../theme.js";
+import { COVER_PALETTES } from "../theme.js";
+
+// Generated covers keep their own editorial typography (not the app's): they are artwork, not UI.
+const serif = "'Source Serif 4', 'Iowan Old Style', Georgia, serif";
+const sans = "'DM Sans', sans-serif";
 
 function Pattern({ kind, color }) {
   const common = { fill: "none", stroke: color, strokeWidth: 0.8, opacity: 0.5 };
@@ -45,7 +49,7 @@ export default function CollectionCover({ collection, width = "100%", style, sho
       style={{
         position: "relative", width, aspectRatio: "5 / 7", flexShrink: 0, overflow: "hidden",
         borderRadius: "3px 8px 8px 3px", background: p.bg, containerType: "inline-size",
-        boxShadow: "0 1px 2px rgba(0,0,0,.14), 0 10px 20px -8px rgba(40,30,15,.4)",
+        boxShadow: "0 0 0 1px rgba(127,127,127,.22), 0 6px 16px -8px rgba(0,0,0,.35)",
         ...style,
       }}>
       {cover.image ? (
