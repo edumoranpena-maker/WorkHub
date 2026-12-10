@@ -118,7 +118,8 @@ export default function KnowledgePage({ isDesktop: isDesktopProp }) {
     pushed = <CollectionScreen key={`col:${top.collectionId}`} data={data} collectionId={top.collectionId} isDesktop={isDesktop} backLabel={backLabel} onBack={pop} onOpenDocument={openDocument} onEditCollection={common.onEditCollection} />;
   } else if (top?.name === "reader") {
     pushed = <ReaderScreen key={`doc:${top.documentId}`} data={data} documentId={top.documentId} focusBlockId={top.focusBlockId} startInEdit={top.edit}
-      isDesktop={isDesktop} backLabel={backLabel} onBack={pop} onOpenDocument={openDocument} />;
+      isDesktop={isDesktop} backLabel={backLabel} onBack={pop} onOpenDocument={openDocument}
+      theme={theme} onToggleTheme={toggleTheme} />;
   }
 
   return (
